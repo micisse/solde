@@ -1,0 +1,55 @@
+# Registre des décisions d'architecture
+
+Chaque décision est numérotée, datée et motivée. Une décision peut être révisée plus tard, dans ce cas on la marque "Révisée par D-x" et on ajoute la nouvelle décision sans supprimer l'ancienne.
+
+## D1 - Vite + React + TypeScript strict (2026-12-10)
+
+Choix demandé par le développeur. Vite apporte un build rapide et un plugin PWA mature, TypeScript strict garantit la maintenabilité sur la durée du projet.
+
+## D2 - Zustand pour l'état global (2026-12-10)
+
+Zustand est léger, typé, se découpe en slices indépendantes et se persiste facilement. Redux Toolkit a été écarté car sa verbosité n'apporte rien à l'échelle du projet. L'état est découpé en slices : budget, catégories, transactions, comptes, préférences.
+
+## D3 - Dexie sur IndexedDB pour la persistance (2026-12-10)
+
+IndexedDB gère les volumes et prépare les futures photos de reçus, Dexie offre une API typée avec migrations versionnées. localforage a été écarté car plus simple mais moins adapté aux requêtes filtrées sur les transactions.
+
+## D4 - Montants en centimes entiers (2026-12-10)
+
+Jamais de flottants pour l'argent. Tous les montants sont stockés en centimes entiers et formatés à l'affichage via Intl.NumberFormat en fr-FR.
+
+## D5 - Multidevise dès le départ (2026-12-10)
+
+Chaque compte porte sa devise, chaque transaction est enregistrée dans la devise de son compte, le budget agrège vers la devise de base via des taux saisis manuellement et stockés localement. La devise de base est configurable, EUR par défaut. Aucun appel à une API de taux en ligne, cohérent avec le mode hors ligne.
+
+## D6 - Budget à période libre (2026-12-10)
+
+Un budget porte une date de début et une date de fin choisies librement, pas forcément calées sur une année civile. Plusieurs budgets coexistent dans l'historique, un seul est actif à la fois, les autres sont archivés.
+
+## D7 - Point d'entrée unique des mutations (2026-12-10)
+
+Toute modification de l'état est une action nommée, typée et validée par Zod. L'interface manuelle et les futures commandes IA passent par le même point d'entrée, ce qui garantit l'absence de dérive entre pilotage manuel et pilotage par modèle.
+
+## D8 - PWA d'abord, Capacitor en phase 4 (2026-12-10)
+
+La PWA installable couvre le besoin mobile initial sans coût de maintien. Capacitor est ajouté quand l'app est stable pour produire un APK versionné.
+
+## D9 - Export/import JSON instantané (2026-12-10)
+
+Un fichier JSON contient tout l'état avec un numéro de version de format, l'import valide via Zod et remplace l'état courant après confirmation, ce qui permet la restauration exacte après incident.
+
+## D10 - Aucune ressource externe à l'exécution (2026-12-10)
+
+Polices, icônes et toutes les dépendances sont embarquées localement au build, aucun appel CDN ni réseau à l'exécution, l'app fonctionne entièrement hors ligne.
+
+## D11 - Thème sombre par défaut, FR puis EN (2026-12-10)
+
+Le thème sombre reprend l'apparence de l'app d'origine utilisée depuis longtemps, avec toggle clair persisté. Langue française en v1, anglais comme seule seconde langue prévue, structure i18n en place dès la phase 1.
+
+## D12 - Montant prévu des catégories : point à valider en P2 (ouvert)
+
+Deux interprétations possibles du montant prévu d'une catégorie quand la période du budget ne correspond pas à une année pleine : soit un montant global couvrant toute la période, soit un montant mensuel proratisé selon la durée couverte. À trancher au début de la phase 2.
+
+## D13 - Photos de reçus et étiquettes hors phases 1 à 3 (2026-12-10)
+
+Demande confirmée pour le final, reportée en phase 6. Le modèle de données prévoit déjà un champ optionnel de pièce jointe pour éviter une migration cassante plus tard.
