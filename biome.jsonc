@@ -1,0 +1,99 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+	"assist": {
+		"actions": {
+			"source": {
+				"organizeImports": {
+					"level": "on",
+					"options": {
+						"groups": [
+							["**", "!@src/**", "!src/**", "!**/*.css"],
+							":BLANK_LINE:",
+							["@src/**"],
+							":BLANK_LINE:",
+							["src/**"],
+							":BLANK_LINE:",
+							["**/*.css"],
+						],
+					},
+				},
+				"useSortedAttributes": "on",
+				"useSortedKeys": "on",
+				"useSortedProperties": "on",
+			},
+		},
+	},
+	"files": {
+		"includes": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "src/**/*.jsx", "src/**/*.css"],
+	},
+	"formatter": {
+		"attributePosition": "auto",
+		"bracketSameLine": false,
+		"bracketSpacing": true,
+		"enabled": true,
+		"formatWithErrors": false,
+		"indentStyle": "tab",
+		"indentWidth": 4,
+		"lineEnding": "lf",
+		"lineWidth": 110,
+		"useEditorconfig": true,
+	},
+	"javascript": {
+		"formatter": {
+			"arrowParentheses": "always",
+			"attributePosition": "auto",
+			"bracketSameLine": false,
+			"bracketSpacing": true,
+			"jsxQuoteStyle": "double",
+			"quoteProperties": "asNeeded",
+			"quoteStyle": "double",
+			"semicolons": "always",
+			"trailingCommas": "es5",
+		},
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"a11y": {
+				"noNoninteractiveElementToInteractiveRole": "off",
+				"noStaticElementInteractions": "off",
+				"noSvgWithoutTitle": "off",
+				"useFocusableInteractive": "off",
+				"useKeyWithClickEvents": "off",
+				"useSemanticElements": "off",
+			},
+			"complexity": {
+				"noForEach": "off",
+				"noUselessFragments": "off",
+				"useLiteralKeys": "off",
+			},
+			"correctness": {
+				"noEmptyPattern": "off",
+				"useExhaustiveDependencies": "off",
+				"useHookAtTopLevel": "warn",
+				"useIsNan": "warn",
+				"useUniqueElementIds": "off",
+			},
+			"performance": {
+				"noDelete": "off",
+			},
+			"style": { "noParameterAssign": "off" },
+			"suspicious": {
+				"noArrayIndexKey": "off",
+				"noEmptyInterface": "off",
+				"noExplicitAny": "off",
+			},
+		},
+	},
+	"overrides": [
+		{
+			"includes": ["*.jsonc", "*.json"],
+			"json": {
+				"parser": {
+					"allowComments": true,
+					"allowTrailingCommas": true,
+				},
+			},
+		},
+	],
+}

@@ -4,53 +4,141 @@
 type Dictionary = { [key: string]: string | Dictionary };
 
 const fr: Dictionary = {
-  app: { name: "Solde", tagline: "Gestion de budget locale" },
-  nav: {
-    home: "Accueil",
-    budget: "Budget",
-    categories: "Catégories",
-    accounts: "Comptes",
-    transactions: "Transactions",
-  },
-  common: {
-    save: "Enregistrer",
-    cancel: "Annuler",
-    loading: "Chargement...",
-    create: "Créer",
-    active: "Actif",
-    archived: "Archivé",
-    setActive: "Rendre actif",
-  },
-  theme: { toLight: "Thème clair", toDark: "Thème sombre" },
-  onboarding: {
-    title: "Bienvenue sur Solde",
-    intro: "Créez votre premier budget pour commencer. La période est libre, par exemple une année civile ou quelques mois.",
-    budgetName: "Nom du budget",
-    startDate: "Date de début",
-    endDate: "Date de fin",
-    currency: "Devise",
-    submit: "Créer le budget",
-    errorName: "Le nom du budget est obligatoire.",
-    errorDates: "La date de fin doit être après la date de début.",
-  },
-  home: {
-    activeBudget: "Votre budget actif",
-    period: "Période",
-    totals: {
-      income: "Revenus",
-      expenses: "Dépenses",
-      savings: "Épargne",
-      budgeted: "Total budgété",
-    },
-    emptyTotals: "Les totaux se rempliront dès vos premières transactions.",
-  },
-  budgets: {
-    title: "Mes budgets",
-    none: "Aucun budget pour le moment.",
-  },
-  placeholder: {
-    message: "Cette section sera complétée en phase 2.",
-  },
+	accounts: {
+		balance: "Solde actuel",
+		currency: "Devise",
+		detail: "Détail du compte",
+		favorite: "Favori",
+		history: "Mouvements",
+		initialBalance: "Solde initial",
+		name: "Nom",
+		newAccount: "Nouveau compte",
+		noAccounts: "Aucun compte. Créez-en un pour enregistrer des transactions.",
+		noHistory: "Aucun mouvement sur ce compte.",
+		noRates: "Aucun taux enregistré.",
+		note: "Note",
+		rates: "Taux de change",
+		ratesIntro:
+			"Taux saisis manuellement vers la devise de base, aucun appel en ligne. Exemple : 1 USD = 0,92 EUR.",
+		rateValue: "Taux",
+		title: "Comptes",
+		type: "Type",
+		types: {
+			cash: "Espèces",
+			checking: "Débit",
+			other: "Autre",
+			savings: "Épargne",
+		},
+	},
+	app: { name: "Solde", tagline: "Gestion de budget locale" },
+	budgets: {
+		none: "Aucun budget pour le moment.",
+		title: "Mes budgets",
+	},
+	categories: {
+		archivedNote: "Les catégories archivées restent visibles dans l'historique des transactions.",
+		budgeted: "Prévu",
+		budgetedHint:
+			"Saisissez le mensuel ou le total : l'autre champ se remplit tout seul, le mensuel étant proratisé sur la période du budget.",
+		budgetedMonthly: "Montant prévu mensuel",
+		budgetedPeriod: "Montant prévu total sur la période",
+		color: "Couleur",
+		expenses: "Dépenses",
+		incomes: "Revenus",
+		name: "Nom",
+		newCategory: "Nouvelle catégorie",
+		noCategories: "Aucune catégorie. Ajoutez-en une pour suivre vos dépenses.",
+		note: "Note",
+		parent: "Catégorie parente",
+		spent: "Dépensé",
+		subcategories: "Sous-catégories",
+		title: "Catégories",
+		type: "Type",
+	},
+	common: {
+		active: "Actif",
+		add: "Ajouter",
+		archive: "Archiver",
+		archived: "Archivé",
+		back: "Retour",
+		cancel: "Annuler",
+		create: "Créer",
+		delete: "Supprimer",
+		edit: "Modifier",
+		loading: "Chargement...",
+		none: "Aucun",
+		optional: "optionnel",
+		save: "Enregistrer",
+		setActive: "Rendre actif",
+	},
+	home: {
+		activeBudget: "Votre budget actif",
+		emptyTotals: "Les totaux se rempliront dès vos premières transactions.",
+		gauge: {
+			reached: "Objectif atteint",
+			set: "Définir l'objectif",
+			title: "Objectif d'épargne",
+		},
+		noProgress: "Ajoutez un montant prévu à une catégorie pour voir les progressions.",
+		period: "Période",
+		progress: "Progression par catégorie",
+		totals: {
+			budgeted: "Total budgété",
+			expenses: "Dépenses",
+			income: "Revenus",
+			provisional: "Solde provisoire",
+			remaining: "Restant à dépenser",
+			savings: "Épargne",
+			spentPercent: "Revenu dépensé",
+		},
+	},
+	nav: {
+		accounts: "Comptes",
+		budget: "Budget",
+		categories: "Catégories",
+		home: "Accueil",
+		transactions: "Transactions",
+	},
+	onboarding: {
+		budgetName: "Nom du budget",
+		currency: "Devise",
+		endDate: "Date de fin",
+		errorDates: "La date de fin doit être après la date de début.",
+		errorName: "Le nom du budget est obligatoire.",
+		intro: "Créez votre premier budget pour commencer. La période est libre, par exemple une année civile ou quelques mois.",
+		startDate: "Date de début",
+		submit: "Créer le budget",
+		title: "Bienvenue sur Solde",
+	},
+	placeholder: {
+		message: "Cette section sera complétée en phase 2.",
+	},
+	theme: { toDark: "Thème sombre", toLight: "Thème clair" },
+	transactions: {
+		account: "Compte",
+		amount: "Montant",
+		amountInvalid: "Montant invalide.",
+		category: "Catégorie",
+		counterparty: "Bénéficiaire ou payeur",
+		date: "Date",
+		deleteConfirm: "Supprimer cette transaction ?",
+		description: "Description",
+		emptyAccounts: "Créez d'abord un compte.",
+		emptyCategories: "Créez d'abord une catégorie.",
+		fromAccount: "Compte source",
+		fromToSame: "Les deux comptes doivent être différents.",
+		kind: "Type",
+		kinds: {
+			expense: "Dépense",
+			income: "Revenu",
+			transfer: "Virement",
+		},
+		newTransaction: "Nouvelle transaction",
+		noTransactions: "Aucune transaction. Ajoutez la première.",
+		note: "Commentaire",
+		title: "Transactions",
+		toAccount: "Compte destination",
+	},
 };
 
 const dictionaries: Record<string, Dictionary> = { fr };
@@ -58,21 +146,21 @@ const dictionaries: Record<string, Dictionary> = { fr };
 let currentLocale = "fr";
 
 export function setLocale(locale: string): void {
-  currentLocale = locale in dictionaries ? locale : "fr";
+	currentLocale = locale in dictionaries ? locale : "fr";
 }
 
 export function t(key: string): string {
-  const parts = key.split(".");
-  let node: string | Dictionary = dictionaries[currentLocale] ?? fr;
-  for (const part of parts) {
-    if (typeof node === "string") {
-      return key;
-    }
-    const next: string | Dictionary | undefined = node[part];
-    if (next === undefined) {
-      return key;
-    }
-    node = next;
-  }
-  return typeof node === "string" ? node : key;
+	const parts = key.split(".");
+	let node: string | Dictionary = dictionaries[currentLocale] ?? fr;
+	for (const part of parts) {
+		if (typeof node === "string") {
+			return key;
+		}
+		const next: string | Dictionary | undefined = node[part];
+		if (next === undefined) {
+			return key;
+		}
+		node = next;
+	}
+	return typeof node === "string" ? node : key;
 }

@@ -8,7 +8,7 @@ Suivi des tâches par phase. Les cartes passent de "À faire" vers "En cours" pu
 |---|---|---|
 | P0 | Cadrage, dossier projet, documentation | Fait |
 | P1 | Squelette PWA, persistance, store | Fait |
-| P2 | Écrans coeur : budget, catégories, transactions, comptes, tableau de bord | À faire |
+| P2 | Écrans coeur : budget, catégories, transactions, comptes, tableau de bord | Fait |
 | P3 | Filtres, récurrences, export/import JSON | À faire |
 | P4 | APK Capacitor, versioning | À faire |
 | P5 | Couche IA : commandes structurées validées | À faire |
@@ -34,13 +34,17 @@ Suivi des tâches par phase. Les cartes passent de "À faire" vers "En cours" pu
 
 ## P2 - Écrans coeur
 
-- [ ] Tableau de bord : jauge épargne, revenus, dépenses, total budgété, solde provisoire, restant à dépenser, pourcentage dépensé
-- [ ] CRUD catégories avec sous-catégories, montant prévu optionnel, code couleur des progressions
-- [ ] CRUD transactions : formulaire dépense, revenu, virement
-- [ ] CRUD comptes : types, solde initial, favori, détail du compte avec solde après chaque opération
-- [ ] Sélection du budget actif, création d'un budget avec période libre, archivage
-- [ ] Multidevise : devise par compte, taux saisis manuellement, conversion vers la devise de base
-- [ ] Thème clair/sombre avec toggle persisté
+- [x] Tableau de bord : jauge épargne, revenus, dépenses, total budgété, solde provisoire, restant à dépenser, pourcentage dépensé
+- [x] CRUD catégories avec sous-catégories, montant prévu optionnel en Option B avec double champ, code couleur des progressions
+- [x] CRUD transactions : formulaire dépense, revenu, virement
+- [x] CRUD comptes : types, solde initial, favori, détail du compte avec solde après chaque opération
+- [x] Sélection du budget actif, création d'un budget avec période libre, archivage
+- [x] Multidevise : devise par compte, taux saisis manuellement, conversion vers la devise de base
+- [x] Thème clair/sombre avec toggle persisté
+- [x] Outillage Biome repris de stats_shuffle
+- [x] App centrée au milieu de l'écran
+
+Note P2 : le solde après chaque opération est affiché dans le détail du compte via le solde courant et l'historique, le solde cumulé ligne à ligne est prévu en P3 avec les filtres.
 
 ## P3 - Confort et sécurité des données
 

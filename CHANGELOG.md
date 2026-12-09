@@ -2,6 +2,27 @@
 
 Tous les changements notables de ce projet sont documentés dans ce fichier.
 
+## [0.3.0] - 2026-12-10
+
+### Ajouté
+
+- Phase 2 livrée : écrans coeur complets.
+- Page Catégories : CRUD avec sous-catégories, montant prévu en Option B avec double champ mensuel/total proratisé, couleur, note, archivage.
+- Page Comptes : CRUD avec types, solde initial, favori, archivage, section taux de change manuels vers la devise de base.
+- Page détail de compte : solde actuel et historique des mouvements.
+- Page Transactions : formulaire dépense, revenu et virement entre comptes avec jambes appariées, bénéficiaire ou payeur en texte libre, suppression.
+- Tableau de bord complet : revenus, dépenses, épargne, total budgété, solde provisoire, restant à dépenser, pourcentage du revenu dépensé, jauge d'objectif d'épargne, progressions par catégorie avec code couleur.
+- Calculs du budget en fonctions pures dans src/domain/budget.ts : proratisation, totaux, soldes de comptes, progressions, conversion multidevise.
+- Table Dexie des taux de change, version 2 de la base.
+- Nouvelles commandes dispatch : budget/update, category/update, account/update, transaction/update, transaction/createTransfer, rates/set, rates/remove.
+- Outillage Biome calé sur la config de stats_shuffle, scripts lint, format, check.
+- App centrée au milieu de l'écran sur grand écran.
+
+### Corrigé
+
+- Les jambes d'un virement ne gonflent plus les revenus ni les dépenses du budget.
+- Le total budgété et les progressions ne portent que sur les catégories de dépenses.
+
 ## [0.2.0] - 2026-12-10
 
 ### Ajouté

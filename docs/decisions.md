@@ -46,10 +46,14 @@ Polices, icônes et toutes les dépendances sont embarquées localement au build
 
 Le thème sombre reprend l'apparence de l'app d'origine utilisée depuis longtemps, avec toggle clair persisté. Langue française en v1, anglais comme seule seconde langue prévue, structure i18n en place dès la phase 1.
 
-## D12 - Montant prévu des catégories : point à valider en P2 (ouvert)
+## D12 - Montant prévu des catégories : Option B avec double champ (2026-12-10)
 
-Deux interprétations possibles du montant prévu d'une catégorie quand la période du budget ne correspond pas à une année pleine : soit un montant global couvrant toute la période, soit un montant mensuel proratisé selon la durée couverte. À trancher au début de la phase 2.
+Retenue l'option B validée par le développeur : le montant de référence est le montant mensuel, proratisé automatiquement vers la période du budget avec les mois partiels au prorata des jours (base 30,4375 jours par mois). Le formulaire expose un double champ, mensuel et total période, le dernier saisi remplissant l'autre, ce qui couvre aussi les catégories ponctuelles où l'on pense en total. Les deux valeurs sont stockées, budgetedMonthlyCents et budgetedAmountCents.
 
 ## D13 - Photos de reçus et étiquettes hors phases 1 à 3 (2026-12-10)
 
 Demande confirmée pour le final, reportée en phase 6. Le modèle de données prévoit déjà un champ optionnel de pièce jointe pour éviter une migration cassante plus tard.
+
+## D14 - Biome pour le lint et le formatage (2026-12-10)
+
+Biome 2.6.9 repris de la config du projet stats_shuffle : indentation par tabs, largeur de ligne 110, guillemets doubles, tri des clés et des imports activé, règles d'a11y assouplies. Le domaine tailwind a été retiré car Solde n'utilise pas Tailwind. Scripts npm lint, format et check ajoutés.

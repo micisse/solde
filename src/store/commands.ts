@@ -7,99 +7,162 @@ import { useSoldeStore } from "./store";
 // garantit qu'aucune modification ne contourne les règles du modèle.
 
 const currency = z.string().regex(/^[A-Z]{3}$/, "Code devise ISO 4217 attendu");
+const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date au format YYYY-MM-DD attendue");
 
 const payloads = {
-  "settings/setTheme": z.object({ theme: z.enum(["dark", "light"]) }),
-  "settings/setBaseCurrency": z.object({ currency }),
-  "budget/create": z.object({
-    name: z.string().min(1),
-    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    currency,
-  }),
-  "budget/setActive": z.object({ id: z.string().nullable() }),
-  "budget/archive": z.object({ id: z.string() }),
-  "category/create": z.object({
-    budgetId: z.string(),
-    type: z.enum(["expense", "income"]),
-    name: z.string().min(1),
-    parentId: z.string().nullable().optional(),
-    budgetedAmountCents: z.number().int().nullable().optional(),
-    note: z.string().nullable().optional(),
-    color: z.string().optional(),
-  }),
-  "category/archive": z.object({ id: z.string() }),
-  "account/create": z.object({
-    name: z.string().min(1),
-    type: z.enum(["savings", "checking", "cash", "other"]),
-    currency,
-    initialBalanceCents: z.number().int().default(0),
-    note: z.string().nullable().optional(),
-  }),
-  "account/archive": z.object({ id: z.string() }),
-  "transaction/create": z.object({
-    budgetId: z.string(),
-    accountId: z.string(),
-    kind: z.enum(["expense", "income", "transfer"]),
-    amountCents: z.number().int().positive(),
-    currency,
-    date: z.string().min(1),
-    description: z.string(),
-    categoryId: z.string().nullable().optional(),
-    counterparty: z.string().nullable().optional(),
-    note: z.string().nullable().optional(),
-  }),
-  "transaction/delete": z.object({ id: z.string() }),
+	"account/archive": z.object({ id: z.string() }),
+	"account/create": z.object({
+		currency,
+		initialBalanceCents: z.number().int().default(0),
+		isFavorite: z.boolean().optional(),
+		name: z.string().min(1),
+		note: z.string().nullable().optional(),
+		type: z.enum(["savings", "checking", "cash", "other"]),
+	}),
+	"account/update": z.object({
+		id: z.string(),
+		initialBalanceCents: z.number().int().optional(),
+		isFavorite: z.boolean().optional(),
+		name: z.string().min(1).optional(),
+		note: z.string().nullable().optional(),
+	}),
+	"budget/archive": z.object({ id: z.string() }),
+	"budget/create": z.object({
+		currency,
+		endDate: dateOnly,
+		name: z.string().min(1),
+		savingsGoalCents: z.number().int().nullable().optional(),
+		startDate: dateOnly,
+	}),
+	"budget/setActive": z.object({ id: z.string().nullable() }),
+	"budget/update": z.object({
+		endDate: dateOnly.optional(),
+		id: z.string(),
+		name: z.string().min(1).optional(),
+		savingsGoalCents: z.number().int().nullable().optional(),
+		startDate: dateOnly.optional(),
+	}),
+	"category/archive": z.object({ id: z.string() }),
+	"category/create": z.object({
+		budgetedAmountCents: z.number().int().nullable().optional(),
+		budgetedMonthlyCents: z.number().int().nullable().optional(),
+		budgetId: z.string(),
+		color: z.string().optional(),
+		name: z.string().min(1),
+		note: z.string().nullable().optional(),
+		parentId: z.string().nullable().optional(),
+		type: z.enum(["expense", "income"]),
+	}),
+	"category/update": z.object({
+		budgetedAmountCents: z.number().int().nullable().optional(),
+		budgetedMonthlyCents: z.number().int().nullable().optional(),
+		color: z.string().optional(),
+		id: z.string(),
+		name: z.string().min(1).optional(),
+		note: z.string().nullable().optional(),
+		parentId: z.string().nullable().optional(),
+	}),
+	"rates/remove": z.object({ currency }),
+	"rates/set": z.object({ currency, rate: z.number().positive() }),
+	"settings/setBaseCurrency": z.object({ currency }),
+	"settings/setTheme": z.object({ theme: z.enum(["dark", "light"]) }),
+	"transaction/create": z.object({
+		accountId: z.string(),
+		amountCents: z.number().int().positive(),
+		budgetId: z.string(),
+		categoryId: z.string().nullable().optional(),
+		counterparty: z.string().nullable().optional(),
+		currency,
+		date: z.string().min(1),
+		description: z.string(),
+		kind: z.enum(["expense", "income"]),
+		note: z.string().nullable().optional(),
+	}),
+	"transaction/createTransfer": z.object({
+		amountCents: z.number().int().positive(),
+		budgetId: z.string(),
+		currency,
+		date: z.string().min(1),
+		description: z.string(),
+		fromAccountId: z.string(),
+		note: z.string().nullable().optional(),
+		toAccountId: z.string(),
+	}),
+	"transaction/delete": z.object({ id: z.string() }),
+	"transaction/update": z.object({
+		accountIds: z.object({ from: z.string().optional(), to: z.string().optional() }).optional(),
+		amountCents: z.number().int().positive().optional(),
+		categoryId: z.string().nullable().optional(),
+		counterparty: z.string().nullable().optional(),
+		date: z.string().min(1).optional(),
+		description: z.string().optional(),
+		id: z.string(),
+		note: z.string().nullable().optional(),
+	}),
 } as const;
 
 export type CommandName = keyof typeof payloads;
 
+function omitUndefined<T extends object>(obj: T): Partial<T> {
+	const result: Record<string, unknown> = {};
+	for (const [key, value] of Object.entries(obj)) {
+		if (value !== undefined) {
+			result[key] = value;
+		}
+	}
+	return result as Partial<T>;
+}
+
 export async function dispatch(name: CommandName, payload: unknown): Promise<unknown> {
-  const store = useSoldeStore.getState();
-  switch (name) {
-    case "settings/setTheme": {
-      const parsed = payloads["settings/setTheme"].parse(payload);
-      return store.setTheme(parsed.theme);
-    }
-    case "settings/setBaseCurrency": {
-      const parsed = payloads["settings/setBaseCurrency"].parse(payload);
-      return store.setBaseCurrency(parsed.currency);
-    }
-    case "budget/create": {
-      const parsed = payloads["budget/create"].parse(payload);
-      return store.createBudget(parsed);
-    }
-    case "budget/setActive": {
-      const parsed = payloads["budget/setActive"].parse(payload);
-      return store.setActiveBudget(parsed.id);
-    }
-    case "budget/archive": {
-      const parsed = payloads["budget/archive"].parse(payload);
-      return store.archiveBudget(parsed.id);
-    }
-    case "category/create": {
-      const parsed = payloads["category/create"].parse(payload);
-      return store.createCategory(parsed);
-    }
-    case "category/archive": {
-      const parsed = payloads["category/archive"].parse(payload);
-      return store.archiveCategory(parsed.id);
-    }
-    case "account/create": {
-      const parsed = payloads["account/create"].parse(payload);
-      return store.createAccount(parsed);
-    }
-    case "account/archive": {
-      const parsed = payloads["account/archive"].parse(payload);
-      return store.archiveAccount(parsed.id);
-    }
-    case "transaction/create": {
-      const parsed = payloads["transaction/create"].parse(payload);
-      return store.createTransaction(parsed);
-    }
-    case "transaction/delete": {
-      const parsed = payloads["transaction/delete"].parse(payload);
-      return store.deleteTransaction(parsed.id);
-    }
-  }
+	const store = useSoldeStore.getState();
+	switch (name) {
+		case "settings/setTheme":
+			return store.setTheme(payloads["settings/setTheme"].parse(payload).theme);
+		case "settings/setBaseCurrency":
+			return store.setBaseCurrency(payloads["settings/setBaseCurrency"].parse(payload).currency);
+		case "budget/create":
+			return store.createBudget(payloads["budget/create"].parse(payload));
+		case "budget/update": {
+			const parsed = payloads["budget/update"].parse(payload);
+			return store.updateBudget(parsed.id, omitUndefined({ ...parsed, id: undefined }));
+		}
+		case "budget/setActive":
+			return store.setActiveBudget(payloads["budget/setActive"].parse(payload).id);
+		case "budget/archive":
+			return store.archiveBudget(payloads["budget/archive"].parse(payload).id);
+		case "category/create":
+			return store.createCategory(payloads["category/create"].parse(payload));
+		case "category/update": {
+			const parsed = payloads["category/update"].parse(payload);
+			return store.updateCategory(parsed.id, omitUndefined({ ...parsed, id: undefined }));
+		}
+		case "category/archive":
+			return store.archiveCategory(payloads["category/archive"].parse(payload).id);
+		case "account/create":
+			return store.createAccount(payloads["account/create"].parse(payload));
+		case "account/update": {
+			const parsed = payloads["account/update"].parse(payload);
+			return store.updateAccount(parsed.id, omitUndefined({ ...parsed, id: undefined }));
+		}
+		case "account/archive":
+			return store.archiveAccount(payloads["account/archive"].parse(payload).id);
+		case "transaction/create":
+			return store.createTransaction(payloads["transaction/create"].parse(payload));
+		case "transaction/createTransfer":
+			return store.createTransfer(payloads["transaction/createTransfer"].parse(payload));
+		case "transaction/update": {
+			const parsed = payloads["transaction/update"].parse(payload);
+			const patch = omitUndefined(parsed);
+			if (parsed.accountIds?.from) {
+				(patch as { accountId?: string }).accountId = parsed.accountIds.from;
+			}
+			return store.updateTransaction(parsed.id, patch);
+		}
+		case "transaction/delete":
+			return store.deleteTransaction(payloads["transaction/delete"].parse(payload).id);
+		case "rates/set":
+			return store.setRate(payloads["rates/set"].parse(payload));
+		case "rates/remove":
+			return store.removeRate(payloads["rates/remove"].parse(payload).currency);
+	}
 }

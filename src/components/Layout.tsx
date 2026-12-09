@@ -1,55 +1,55 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { useSoldeStore } from "@/store/store";
-import { dispatch } from "@/store/commands";
 import { t } from "@/i18n";
+import { dispatch } from "@/store/commands";
+import { useSoldeStore } from "@/store/store";
 
 const links = [
-  { to: "/", labelKey: "nav.home" },
-  { to: "/budget", labelKey: "nav.budget" },
-  { to: "/categories", labelKey: "nav.categories" },
-  { to: "/accounts", labelKey: "nav.accounts" },
-  { to: "/transactions", labelKey: "nav.transactions" },
+	{ labelKey: "nav.home", to: "/" },
+	{ labelKey: "nav.budget", to: "/budget" },
+	{ labelKey: "nav.categories", to: "/categories" },
+	{ labelKey: "nav.accounts", to: "/accounts" },
+	{ labelKey: "nav.transactions", to: "/transactions" },
 ];
 
 export function Layout() {
-  const settings = useSoldeStore((s) => s.settings);
+	const settings = useSoldeStore((s) => s.settings);
 
-  const toggleTheme = () => {
-    if (!settings) {
-      return;
-    }
-    void dispatch("settings/setTheme", {
-      theme: settings.theme === "dark" ? "light" : "dark",
-    });
-  };
+	const toggleTheme = () => {
+		if (!settings) {
+			return;
+		}
+		void dispatch("settings/setTheme", {
+			theme: settings.theme === "dark" ? "light" : "dark",
+		});
+	};
 
-  return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">Solde</div>
-        <nav className="nav-list">
-          {links.map((link) => (
-            <NavLink key={link.to} to={link.to} end={link.to === "/"}>
-              {t(link.labelKey)}
-            </NavLink>
-          ))}
-        </nav>
-        {settings && (
-          <button type="button" className="theme-toggle" onClick={toggleTheme}>
-            {settings.theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
-          </button>
-        )}
-      </aside>
-      <main className="content">
-        <Outlet />
-      </main>
-      <nav className="bottom-nav">
-        {links.map((link) => (
-          <NavLink key={link.to} to={link.to} end={link.to === "/"}>
-            {t(link.labelKey)}
-          </NavLink>
-        ))}
-      </nav>
-    </div>
-  );
+	return (
+		<div className="app-shell">
+			<aside className="sidebar">
+				<div className="brand">Solde</div>
+				<nav className="nav-list">
+					{links.map((link) => (
+						<NavLink end={link.to === "/"} key={link.to} to={link.to}>
+							{t(link.labelKey)}
+						</NavLink>
+					))}
+				</nav>
+				{settings && (
+					<button className="theme-toggle" onClick={toggleTheme} type="button">
+						{settings.theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+					</button>
+				)}
+			</aside>
+			<main className="content">
+				<Outlet />
+			</main>
+			<nav className="bottom-nav">
+				{links.map((link) => (
+					<NavLink end={link.to === "/"} key={link.to} to={link.to}>
+						{t(link.labelKey)}
+					</NavLink>
+				))}
+			</nav>
+		</div>
+	);
 }
