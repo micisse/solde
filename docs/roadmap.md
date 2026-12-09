@@ -7,7 +7,7 @@ Suivi des tâches par phase. Les cartes passent de "À faire" vers "En cours" pu
 | Phase | Titre | État |
 |---|---|---|
 | P0 | Cadrage, dossier projet, documentation | Fait |
-| P1 | Squelette PWA, persistance, store | À faire |
+| P1 | Squelette PWA, persistance, store | Fait |
 | P2 | Écrans coeur : budget, catégories, transactions, comptes, tableau de bord | À faire |
 | P3 | Filtres, récurrences, export/import JSON | À faire |
 | P4 | APK Capacitor, versioning | À faire |
@@ -22,15 +22,15 @@ Suivi des tâches par phase. Les cartes passent de "À faire" vers "En cours" pu
 
 ## P1 - Squelette et socle technique
 
-- [ ] Initialisation Vite + React + TypeScript strict
-- [ ] vite-plugin-pwa : manifest, service worker, mode hors ligne, thème sombre par défaut
-- [ ] Installation des dépendances en local, aucune ressource CDN à l'exécution
-- [ ] Modèle de données complet avec schémas Zod : budget, catégorie, transaction, compte, devise
-- [ ] Couche Dexie/IndexedDB avec migrations
-- [ ] Store Zustand en slices avec persistance, point d'entrée unique des actions
-- [ ] Structure i18n FR mise en place, texte seul en dur banni
-- [ ] Layout de base : navigation basse mobile, barre latérale desktop
-- [ ] Écran d'accueil vide avec état initial guidé : création du premier budget
+- [x] Initialisation Vite + React + TypeScript strict
+- [x] vite-plugin-pwa : manifest, service worker, mode hors ligne, thème sombre par défaut
+- [x] Installation des dépendances en local, aucune ressource CDN à l'exécution
+- [x] Modèle de données complet avec schémas Zod : budget, catégorie, transaction, compte, devise
+- [x] Couche Dexie/IndexedDB avec migrations
+- [x] Store Zustand avec persistance Dexie, point d'entrée unique des actions via dispatch() validé Zod. Note : le store est en un fichier pour l'instant, le découpage en slices est prévu en P2 quand le volume de logique grandira
+- [x] Structure i18n FR mise en place, textes via t() et dictionnaire
+- [x] Layout de base : navigation basse mobile, barre latérale desktop
+- [x] Écran d'accueil guidé : création du premier budget avec période libre
 
 ## P2 - Écrans coeur
 

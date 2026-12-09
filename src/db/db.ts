@@ -6,7 +6,7 @@ class SoldeDatabase extends Dexie {
   categories!: Table<Category, string>;
   accounts!: Table<Account, string>;
   transactions!: Table<Transaction, string>;
-  settings!: Table<Settings, string>;
+  settings!: Table<Settings & { id: string }, string>;
 
   constructor() {
     super("solde-db");
@@ -30,10 +30,10 @@ export async function loadSettings(): Promise<Settings> {
     return settingsSchema.parse(stored);
   }
   const defaults: Settings = { baseCurrency: "EUR", theme: "dark", locale: "fr" };
-  await db.settings.put(defaults);
+  await db.settings.put({ ...defaults, id: SETTINGS_ID });
   return defaults;
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {
-  await db.settings.put(settingsSchema.parse(settings));
+  await db.settings.put({ ...settingsSchema.parse(settings), id: SETTINGS_ID });
 }
