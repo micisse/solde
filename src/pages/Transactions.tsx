@@ -17,7 +17,30 @@ interface FormState {
 	toAccountId: string;
 	counterparty: string;
 	note: string;
+	recurrence: "none" | "weekly" | "monthly";
 }
+
+interface Filters {
+	search: string;
+	categoryId: string;
+	accountId: string;
+	kind: string;
+	amountMin: string;
+	amountMax: string;
+	from: string;
+	to: string;
+}
+
+const emptyFilters = (): Filters => ({
+	accountId: "",
+	amountMax: "",
+	amountMin: "",
+	categoryId: "",
+	from: "",
+	kind: "",
+	search: "",
+	to: "",
+});
 
 const emptyForm = (accountId: string): FormState => ({
 	accountId,
@@ -28,6 +51,7 @@ const emptyForm = (accountId: string): FormState => ({
 	description: "",
 	kind: "expense",
 	note: "",
+	recurrence: "none",
 	toAccountId: "",
 });
 
@@ -38,6 +62,8 @@ export function Transactions() {
 	const categories = useSoldeStore((s) => s.categories);
 	const transactions = useSoldeStore((s) => s.transactions);
 	const [form, setForm] = useState<FormState | null>(null);
+	const [filters, setFilters] = useState<Filters>(emptyFilters());
+	const [showTrash, setShowTrash] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
 	const active = budgets.find((b) => b.id === activeBudgetId);
@@ -48,15 +74,47 @@ export function Transactions() {
 		return null;
 	}
 
-	const scoped = transactions
-		.filter((x) => x.budgetId === active.id)
-		.sort((a, b) => b.date.localeCompare(a.date));
+	const scoped = transactions.filter((x) => x.budgetId === active.id && !x.archived);
+	const trash = transactions.filter((x) => x.budgetId === active.id && x.archived);
 
-	const categoryName = (categoryId: string | null): string => {
-		const category = categories.find((c) => c.id === categoryId);
-		return category?.name ?? "";
-	};
+	const minCents = parseAmountToCents(filters.amountMin);
+	const maxCents = parseAmountToCents(filters.amountMax);
 
+	const filtered = scoped.filter((x) => {
+		const day = x.date.slice(0, 10);
+		if (filters.from !== "" && day < filters.from) {
+			return false;
+		}
+		if (filters.to !== "" && day > filters.to) {
+			return false;
+		}
+		if (filters.kind !== "" && x.kind !== filters.kind) {
+			return false;
+		}
+		if (filters.categoryId !== "" && x.categoryId !== filters.categoryId) {
+			return false;
+		}
+		if (filters.accountId !== "" && x.accountId !== filters.accountId) {
+			return false;
+		}
+		if (minCents !== null && x.amountCents < minCents) {
+			return false;
+		}
+		if (maxCents !== null && x.amountCents > maxCents) {
+			return false;
+		}
+		if (filters.search.trim() !== "") {
+			const needle = filters.search.trim().toLowerCase();
+			const haystack = `${x.description} ${x.counterparty ?? ""} ${x.note ?? ""}`.toLowerCase();
+			if (!haystack.includes(needle)) {
+				return false;
+			}
+		}
+		return true;
+	});
+
+	const categoryName = (categoryId: string | null): string =>
+		categories.find((c) => c.id === categoryId)?.name ?? "";
 	const accountName = (accountId: string): string => accounts.find((a) => a.id === accountId)?.name ?? "";
 
 	const submit = async () => {
@@ -101,10 +159,18 @@ export function Transactions() {
 				description: form.description,
 				kind: form.kind,
 				note: form.note.trim() === "" ? null : form.note,
+				recurrence: form.recurrence,
 			});
 		}
 		setError(null);
 		setForm(null);
+	};
+
+	const generate = async () => {
+		const count = await dispatch("recurring/generate", {});
+		if (typeof count === "number" && count > 0) {
+			setError(null);
+		}
 	};
 
 	return (
@@ -118,6 +184,12 @@ export function Transactions() {
 						type="button"
 					>
 						{t("transactions.newTransaction")}
+					</button>
+					<button onClick={() => void generate()} type="button">
+						{t("transactions.generateRecurring")}
+					</button>
+					<button onClick={() => setShowTrash(!showTrash)} type="button">
+						{showTrash ? t("transactions.hideTrash") : t("transactions.showTrash")}
 					</button>
 				</div>
 			)}
@@ -199,6 +271,22 @@ export function Transactions() {
 									value={form.counterparty}
 								/>
 							</label>
+							<label>
+								{t("transactions.recurrence")}
+								<select
+									onChange={(e) =>
+										setForm({
+											...form,
+											recurrence: e.target.value as FormState["recurrence"],
+										})
+									}
+									value={form.recurrence}
+								>
+									<option value="none">{t("transactions.recurrenceNone")}</option>
+									<option value="weekly">{t("transactions.recurrenceWeekly")}</option>
+									<option value="monthly">{t("transactions.recurrenceMonthly")}</option>
+								</select>
+							</label>
 						</div>
 					)}
 					<div className="form-row">
@@ -256,18 +344,114 @@ export function Transactions() {
 					</div>
 				</form>
 			)}
+			<section className="card">
+				<h2 className="section-title">{t("transactions.filters")}</h2>
+				<div className="filters">
+					<label>
+						{t("transactions.search")}
+						<input
+							onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+							value={filters.search}
+						/>
+					</label>
+					<label>
+						{t("transactions.kind")}
+						<select
+							onChange={(e) => setFilters({ ...filters, kind: e.target.value })}
+							value={filters.kind}
+						>
+							<option value="">{t("common.all")}</option>
+							<option value="expense">{t("transactions.kinds.expense")}</option>
+							<option value="income">{t("transactions.kinds.income")}</option>
+							<option value="transfer">{t("transactions.kinds.transfer")}</option>
+						</select>
+					</label>
+					<label>
+						{t("transactions.category")}
+						<select
+							onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })}
+							value={filters.categoryId}
+						>
+							<option value="">{t("common.all")}</option>
+							{usableCategories.map((c) => (
+								<option key={c.id} value={c.id}>
+									{c.parentId ? `${categoryName(c.parentId)} › ` : ""}
+									{c.name}
+								</option>
+							))}
+						</select>
+					</label>
+					<label>
+						{t("transactions.account")}
+						<select
+							onChange={(e) => setFilters({ ...filters, accountId: e.target.value })}
+							value={filters.accountId}
+						>
+							<option value="">{t("common.all")}</option>
+							{accounts.map((a) => (
+								<option key={a.id} value={a.id}>
+									{a.name}
+								</option>
+							))}
+						</select>
+					</label>
+					<label>
+						{t("transactions.amountMin")}
+						<input
+							inputMode="decimal"
+							onChange={(e) => setFilters({ ...filters, amountMin: e.target.value })}
+							value={filters.amountMin}
+						/>
+					</label>
+					<label>
+						{t("transactions.amountMax")}
+						<input
+							inputMode="decimal"
+							onChange={(e) => setFilters({ ...filters, amountMax: e.target.value })}
+							value={filters.amountMax}
+						/>
+					</label>
+					<label>
+						{t("transactions.fromDate")}
+						<input
+							onChange={(e) => setFilters({ ...filters, from: e.target.value })}
+							type="date"
+							value={filters.from}
+						/>
+					</label>
+					<label>
+						{t("transactions.toDate")}
+						<input
+							onChange={(e) => setFilters({ ...filters, to: e.target.value })}
+							type="date"
+							value={filters.to}
+						/>
+					</label>
+					<button onClick={() => setFilters(emptyFilters())} type="button">
+						{t("transactions.clearFilters")}
+					</button>
+				</div>
+			</section>
 			<ul className="list">
-				{scoped.map((transaction) => (
-					<li className="list-item" key={transaction.id}>
-						<div>
-							<strong>{transaction.description}</strong>
-							<p className="muted">
-								{dateFormatter.format(new Date(transaction.date))} ·{" "}
-								{accountName(transaction.accountId)}
-								{transaction.categoryId ? ` · ${categoryName(transaction.categoryId)}` : ""}
-							</p>
-						</div>
-						<span className="list-item-actions">
+				{filtered
+					.sort((a, b) => b.date.localeCompare(a.date))
+					.map((transaction) => (
+						<li className="transaction-row" key={transaction.id}>
+							<div className="transaction-main">
+								<strong>{transaction.description}</strong>
+								<p className="muted transaction-meta">
+									{dateFormatter.format(new Date(transaction.date))} ·{" "}
+									{accountName(transaction.accountId)}
+									{transaction.categoryId
+										? ` · ${categoryName(transaction.categoryId)}`
+										: ""}
+									{transaction.counterparty ? ` · ${transaction.counterparty}` : ""}
+									{transaction.recurrence === "weekly" ||
+									transaction.recurrence === "monthly"
+										? ` · ${t("transactions.recurrenceBadge")}`
+										: ""}
+								</p>
+							</div>
 							<span
 								className={transaction.kind === "income" ? "amount income" : "amount expense"}
 							>
@@ -277,17 +461,57 @@ export function Transactions() {
 									style: "currency",
 								}).format(transaction.amountCents / 100)}
 							</span>
-							<button
-								onClick={() => void dispatch("transaction/delete", { id: transaction.id })}
-								type="button"
-							>
-								{t("common.delete")}
-							</button>
-						</span>
-					</li>
-				))}
+							<span className="row-actions">
+								<button
+									onClick={() =>
+										void dispatch("transaction/archive", { id: transaction.id })
+									}
+									type="button"
+								>
+									{t("transactions.archive")}
+								</button>
+							</span>
+						</li>
+					))}
+				{filtered.length === 0 && <li className="muted">{t("transactions.noResults")}</li>}
 			</ul>
-			{scoped.length === 0 && <p className="muted">{t("transactions.noTransactions")}</p>}
+			{showTrash && (
+				<section className="card">
+					<h2 className="section-title">{t("transactions.trash")}</h2>
+					{trash.length === 0 && <p className="muted">{t("transactions.trashEmpty")}</p>}
+					<ul className="list">
+						{trash.map((transaction) => (
+							<li className="transaction-row" key={transaction.id}>
+								<div className="transaction-main">
+									<strong>{transaction.description}</strong>
+									<p className="muted transaction-meta">
+										{dateFormatter.format(new Date(transaction.date))} ·{" "}
+										{accountName(transaction.accountId)}
+									</p>
+								</div>
+								<span className="row-actions">
+									<button
+										onClick={() =>
+											void dispatch("transaction/restore", { id: transaction.id })
+										}
+										type="button"
+									>
+										{t("common.restore")}
+									</button>
+									<button
+										onClick={() =>
+											void dispatch("transaction/purge", { id: transaction.id })
+										}
+										type="button"
+									>
+										{t("common.deleteForever")}
+									</button>
+								</span>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
 		</div>
 	);
 }

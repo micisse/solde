@@ -1,0 +1,191 @@
+@use "variables" as *;
+
+// Éléments réutilisables : cartes, statistiques, formulaires, listes, jauges.
+
+.card {
+	padding: 16px;
+	margin-bottom: 12px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: $radius-card;
+
+	h1 {
+		margin-top: 0;
+	}
+}
+
+.stat-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 12px;
+}
+
+.stat {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.stat-label {
+	font-size: 0.85rem;
+	color: var(--muted);
+}
+
+.stat-value {
+	font-size: 1.2rem;
+	font-weight: 600;
+
+	&.income {
+		color: var(--green);
+	}
+
+	&.expense {
+		color: var(--red);
+	}
+}
+
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.form-row {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 12px;
+}
+
+.form-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+}
+
+label {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+
+input,
+select {
+	padding: 10px 12px;
+	font-size: 1rem;
+	color: var(--text);
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+	border-radius: $radius-control;
+}
+
+input[type="color"] {
+	width: 64px;
+	height: 42px;
+	padding: 2px;
+}
+
+button {
+	padding: 10px 14px;
+	font-size: 0.95rem;
+	color: var(--text);
+	cursor: pointer;
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+	border-radius: $radius-control;
+}
+
+.btn-primary {
+	font-weight: 600;
+	color: #fff;
+	background: var(--accent);
+	border-color: var(--accent);
+}
+
+.list {
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+.list-item {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: space-between;
+
+	p {
+		margin: 4px 0 0;
+	}
+}
+
+.list-item-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+.badge {
+	padding: 4px 10px;
+	font-size: 0.8rem;
+	color: var(--muted);
+	background: var(--surface-2);
+	border-radius: 999px;
+}
+
+.badge-active {
+	color: #fff;
+	background: var(--accent);
+}
+
+.amount {
+	font-weight: 600;
+	white-space: nowrap;
+
+	&.income {
+		color: var(--green);
+	}
+
+	&.expense {
+		color: var(--red);
+	}
+}
+
+.gauge {
+	height: 10px;
+	margin: 8px 0;
+	overflow: hidden;
+	background: var(--surface-2);
+	border-radius: 999px;
+}
+
+.gauge-fill {
+	height: 100%;
+	background: var(--accent);
+	border-radius: 999px;
+	transition: width 0.2s ease;
+
+	&.reached {
+		background: var(--green);
+		width: 100%;
+	}
+
+	&.warning {
+		background: var(--yellow);
+	}
+
+	&.over {
+		background: var(--red);
+	}
+}
+
+.dot {
+	flex-shrink: 0;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+}

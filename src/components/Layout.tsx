@@ -8,6 +8,7 @@ const links = [
 	{ labelKey: "nav.budget", to: "/budget" },
 	{ labelKey: "nav.categories", to: "/categories" },
 	{ labelKey: "nav.accounts", to: "/accounts" },
+	{ labelKey: "nav.settings", to: "/settings" },
 	{ labelKey: "nav.transactions", to: "/transactions" },
 ];
 

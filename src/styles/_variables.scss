@@ -1,0 +1,33 @@
+// Palette et variables globales du thème.
+// Les thèmes sombre et clair restent des custom properties CSS pour que le
+// toggle fonctionne sans recompilation.
+
+$breakpoint-desktop: 900px;
+$max-width-app: 1200px;
+$max-width-content: 960px;
+$radius-card: 12px;
+$radius-control: 8px;
+
+:root,
+[data-theme="dark"] {
+	--bg: #141829;
+	--surface: #1e2439;
+	--surface-2: #262e4a;
+	--text: #e8ecf5;
+	--muted: #93a0bd;
+	--accent: #2f9bff;
+	--green: #5ec95e;
+	--yellow: #f2c14e;
+	--red: #e5534b;
+	--border: #2c3554;
+}
+
+[data-theme="light"] {
+	--bg: #f4f6fb;
+	--surface: #ffffff;
+	--surface-2: #e9edf6;
+	--text: #1c2333;
+	--muted: #5b6784;
+	--accent: #1f7ae0;
+	--border: #d7deec;
+}

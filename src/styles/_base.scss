@@ -1,0 +1,33 @@
+@use "variables" as *;
+
+// Reset et styles de base.
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	min-height: 100vh;
+	margin: 0;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	color: var(--text);
+	background: var(--bg);
+}
+
+.page h1 {
+	margin: 8px 0 16px;
+	font-size: 1.4rem;
+}
+
+.muted {
+	color: var(--muted);
+}
+
+.error {
+	color: var(--red);
+}
+
+.hint {
+	margin: 0;
+	font-size: 0.85rem;
+}

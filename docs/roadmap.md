@@ -9,7 +9,7 @@ Suivi des tâches par phase. Les cartes passent de "À faire" vers "En cours" pu
 | P0 | Cadrage, dossier projet, documentation | Fait |
 | P1 | Squelette PWA, persistance, store | Fait |
 | P2 | Écrans coeur : budget, catégories, transactions, comptes, tableau de bord | Fait |
-| P3 | Filtres, récurrences, export/import JSON | À faire |
+| P3 | Filtres, récurrences, export/import JSON | Fait |
 | P4 | APK Capacitor, versioning | À faire |
 | P5 | Couche IA : commandes structurées validées | À faire |
 | P6 | Syncthing, analytique, extras | À faire |
@@ -44,15 +44,15 @@ Suivi des tâches par phase. Les cartes passent de "À faire" vers "En cours" pu
 - [x] Outillage Biome repris de stats_shuffle
 - [x] App centrée au milieu de l'écran
 
-Note P2 : le solde après chaque opération est affiché dans le détail du compte via le solde courant et l'historique, le solde cumulé ligne à ligne est prévu en P3 avec les filtres.
+Note P2 : le solde après chaque opération est affiché dans le détail du compte via le solde courant et l'historique, le solde cumulé ligne à ligne est reporté en P6 avec l'analytique.
 
 ## P3 - Confort et sécurité des données
 
-- [ ] Filtres et recherche sur transactions : période, catégorie, compte, montant
-- [ ] Règles de récurrence simples : mensualité, semanalité, generation automatique
-- [ ] Export JSON instantané complet et import avec validation Zod et versionnage
-- [ ] Bénéficiaires et payeurs en texte libre avec suggestions locales
-- [ ] Corbeille et archivage des éléments supprimés
+- [x] Filtres et recherche sur transactions : recherche texte, type, catégorie, compte, montant min/max, période du/au
+- [x] Règles de récurrence simples : hebdomadaire et mensuelle, génération des occurrences dans la période du budget sans doublon
+- [x] Export JSON complet versionné et import avec validation Zod, remplacement de l'état après confirmation
+- [x] Bénéficiaires et payeurs en texte libre (suggestions locales reportées en P6)
+- [x] Corbeille des transactions : archivage, restauration, suppression définitive
 
 ## P4 - Mobile APK
 

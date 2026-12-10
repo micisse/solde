@@ -1,0 +1,171 @@
+@use "variables" as *;
+
+// Styles propres aux pages : catégories, comptes, transactions, filtres.
+
+.category-row {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	padding: 10px 8px;
+	border-bottom: 1px solid var(--border);
+
+	&:last-child {
+		border-bottom: none;
+	}
+}
+
+.category-name {
+	flex: 1;
+}
+
+.category-budget {
+	font-size: 0.9rem;
+	white-space: nowrap;
+}
+
+.account-side {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	align-items: flex-end;
+	text-align: right;
+
+	a {
+		font-size: 0.9rem;
+		color: var(--accent);
+		text-decoration: none;
+	}
+}
+
+.rates-editor {
+	align-items: flex-end;
+	margin-bottom: 12px;
+}
+
+.progress-row {
+	padding: 8px 0;
+}
+
+.progress-head {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+
+	.muted {
+		margin-left: auto;
+		font-size: 0.9rem;
+		white-space: nowrap;
+	}
+}
+
+.filters {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 10px;
+	align-items: end;
+}
+
+.transaction-row {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	padding: 10px 0;
+	border-bottom: 1px solid var(--border);
+
+	&:last-child {
+		border-bottom: none;
+	}
+}
+
+.transaction-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.transaction-meta {
+	margin: 2px 0 0;
+	font-size: 0.85rem;
+}
+
+.row-actions {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.section-title {
+	margin: 16px 0 8px;
+	font-size: 1.05rem;
+}
+
+.balance-line {
+	font-size: 0.9rem;
+	white-space: nowrap;
+}
+
+// Filtres et liste des transactions.
+
+.filter-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	gap: 10px;
+	margin-bottom: 12px;
+}
+
+.transaction-row {
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	padding: 10px 8px;
+	border-bottom: 1px solid var(--border);
+}
+
+.transaction-row:last-child {
+	border-bottom: none;
+}
+
+.transaction-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.transaction-main p {
+	margin: 2px 0 0;
+	font-size: 0.85rem;
+}
+
+.recurring-badge {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 6px;
+	font-size: 0.75rem;
+	color: var(--accent);
+	border: 1px solid var(--accent);
+	border-radius: 999px;
+}
+
+.row-actions {
+	display: flex;
+	flex-shrink: 0;
+	gap: 6px;
+	align-items: center;
+}
+
+.trash-row {
+	opacity: 0.75;
+}
+
+.file-import-label {
+	display: inline-flex;
+	cursor: pointer;
+}
+
+.file-input {
+	display: none;
+}
+
+.form-actions-wrap {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}

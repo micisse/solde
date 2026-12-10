@@ -57,3 +57,11 @@ Demande confirmée pour le final, reportée en phase 6. Le modèle de données p
 ## D14 - Biome pour le lint et le formatage (2026-12-10)
 
 Biome 2.6.9 repris de la config du projet stats_shuffle : indentation par tabs, largeur de ligne 110, guillemets doubles, tri des clés et des imports activé, règles d'a11y assouplies. Le domaine tailwind a été retiré car Solde n'utilise pas Tailwind. Scripts npm lint, format et check ajoutés.
+
+## D15 - SCSS pour les styles (2026-12-10)
+
+Les styles passent du CSS pur au SCSS avec des partials par domaine : _variables pour le thème, _base, _layout, _components et _pages. Le rendu reste identique, la structure facilite la maintenance quand de nouveaux écrans arrivent.
+
+## D16 - Suppression douce des transactions (2026-12-10)
+
+Supprimer une transaction ne l'efface pas, elle passe en corbeille avec l'attribut archived. La restauration ramène la transaction à la liste, la purge définitive n'existe que depuis la corbeille. Les budgets, catégories et comptes gardent leur archivage simple.

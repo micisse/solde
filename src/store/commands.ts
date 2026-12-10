@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { exportSchema } from "@/domain/schema";
 import { useSoldeStore } from "./store";
 
 // Point d'entrée unique pour toutes les mutations de l'état.
@@ -62,10 +63,13 @@ const payloads = {
 		note: z.string().nullable().optional(),
 		parentId: z.string().nullable().optional(),
 	}),
+	"data/import": z.unknown(),
 	"rates/remove": z.object({ currency }),
 	"rates/set": z.object({ currency, rate: z.number().positive() }),
+	"recurring/generate": z.object({}).optional(),
 	"settings/setBaseCurrency": z.object({ currency }),
 	"settings/setTheme": z.object({ theme: z.enum(["dark", "light"]) }),
+	"transaction/archive": z.object({ id: z.string() }),
 	"transaction/create": z.object({
 		accountId: z.string(),
 		amountCents: z.number().int().positive(),
@@ -77,6 +81,7 @@ const payloads = {
 		description: z.string(),
 		kind: z.enum(["expense", "income"]),
 		note: z.string().nullable().optional(),
+		recurrence: z.enum(["none", "weekly", "monthly"]).optional(),
 	}),
 	"transaction/createTransfer": z.object({
 		amountCents: z.number().int().positive(),
@@ -88,7 +93,8 @@ const payloads = {
 		note: z.string().nullable().optional(),
 		toAccountId: z.string(),
 	}),
-	"transaction/delete": z.object({ id: z.string() }),
+	"transaction/purge": z.object({ id: z.string() }),
+	"transaction/restore": z.object({ id: z.string() }),
 	"transaction/update": z.object({
 		accountIds: z.object({ from: z.string().optional(), to: z.string().optional() }).optional(),
 		amountCents: z.number().int().positive().optional(),
@@ -158,8 +164,16 @@ export async function dispatch(name: CommandName, payload: unknown): Promise<unk
 			}
 			return store.updateTransaction(parsed.id, patch);
 		}
-		case "transaction/delete":
-			return store.deleteTransaction(payloads["transaction/delete"].parse(payload).id);
+		case "transaction/archive":
+			return store.archiveTransaction(payloads["transaction/archive"].parse(payload).id);
+		case "transaction/restore":
+			return store.restoreTransaction(payloads["transaction/restore"].parse(payload).id);
+		case "transaction/purge":
+			return store.purgeTransaction(payloads["transaction/purge"].parse(payload).id);
+		case "recurring/generate":
+			return store.generateRecurring();
+		case "data/import":
+			return store.importEnvelope(exportSchema.parse(payload));
 		case "rates/set":
 			return store.setRate(payloads["rates/set"].parse(payload));
 		case "rates/remove":

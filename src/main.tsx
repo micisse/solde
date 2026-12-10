@@ -2,7 +2,7 @@ import { registerSW } from "virtual:pwa-register";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "@/App";
-import "@/styles/global.css";
+import "@/styles/main.scss";
 
 registerSW({ immediate: true });
 

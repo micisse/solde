@@ -1,0 +1,103 @@
+@use "variables" as *;
+
+// Structure de l'application : coquille, barre latérale, navigation.
+
+.app-shell {
+	max-width: $max-width-app;
+	min-height: 100vh;
+	padding-bottom: 72px;
+	margin: 0 auto;
+}
+
+.content {
+	max-width: $max-width-content;
+	padding: 16px;
+	margin: 0 auto;
+}
+
+.sidebar {
+	display: none;
+}
+
+.loading {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 100vh;
+	color: var(--muted);
+}
+
+.bottom-nav {
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	display: flex;
+	justify-content: space-around;
+	padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+	background: var(--surface);
+	border-top: 1px solid var(--border);
+
+	a {
+		padding: 6px 8px;
+		font-size: 0.8rem;
+		color: var(--muted);
+		text-decoration: none;
+
+		&.active {
+			font-weight: 600;
+			color: var(--accent);
+		}
+	}
+}
+
+@media (min-width: $breakpoint-desktop) {
+	.app-shell {
+		display: grid;
+		grid-template-columns: 220px 1fr;
+		padding-bottom: 0;
+	}
+
+	.sidebar {
+		position: sticky;
+		top: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		height: 100vh;
+		padding: 20px 12px;
+		background: var(--surface);
+		border-right: 1px solid var(--border);
+	}
+
+	.brand {
+		padding: 0 8px;
+		font-size: 1.3rem;
+		font-weight: 700;
+		color: var(--accent);
+	}
+
+	.nav-list {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 4px;
+
+		a {
+			padding: 10px 12px;
+			color: var(--muted);
+			text-decoration: none;
+			border-radius: $radius-control;
+
+			&.active {
+				font-weight: 600;
+				color: var(--text);
+				background: var(--surface-2);
+			}
+		}
+	}
+
+	.bottom-nav {
+		display: none;
+	}
+}

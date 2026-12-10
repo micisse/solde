@@ -2,6 +2,19 @@
 
 Tous les changements notables de ce projet sont documentés dans ce fichier.
 
+## [0.4.0] - 2026-12-10
+
+### Ajouté
+
+- Phase 3 livrée : confort et sécurité des données.
+- Filtres et recherche sur transactions : recherche texte, type, catégorie, compte, montant min/max, période du/au, avec effacement des filtres.
+- Récurrences simples hebdomadaires et mensuelles, génération des occurrences manquantes dans la période du budget sans doublon, via bouton dédié.
+- Corbeille des transactions : la suppression archive, la corbeille permet la restauration et la purge définitive, base Dexie passée en version 3 avec migration des lignes existantes.
+- Page Paramètres : devise de base, export JSON complet versionné téléchargé en local, import validé par Zod avec confirmation avant remplacement de l'état.
+- Nouvelle navigation Paramètres dans la barre latérale et la barre basse.
+- Styles migrés du CSS vers SCSS avec partials par domaine, rendu inchangé.
+- Remote git origin ajouté vers github.com/micisse/solde.
+
 ## [0.3.0] - 2026-12-10
 
 ### Ajouté

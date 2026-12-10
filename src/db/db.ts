@@ -35,6 +35,25 @@ class SoldeDatabase extends Dexie {
 			settings: "id",
 			transactions: "id, budgetId, accountId, categoryId, kind, date",
 		});
+		// Version 3 : corbeille et récurrence sur les transactions.
+		// Les lignes existantes reçoivent les valeurs par défaut pour rester
+		// conformes aux schémas Zod sans transformation lourde.
+		this.version(3)
+			.stores({
+				transactions: "id, budgetId, accountId, categoryId, kind, date, archived, seriesId",
+			})
+			.upgrade(async (tx) => {
+				const rows = await tx.table("transactions").toArray();
+				await Promise.all(
+					rows.map((row) =>
+						tx.table("transactions").update(row.id, {
+							archived: row.archived ?? false,
+							recurrence: row.recurrence ?? "none",
+							seriesId: row.seriesId ?? null,
+						})
+					)
+				);
+			});
 	}
 }
 

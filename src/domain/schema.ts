@@ -59,6 +59,7 @@ export const accountSchema = z.object({
 export const transactionSchema = z.object({
 	accountId: z.string(),
 	amountCents: z.number().int().positive(),
+	archived: z.boolean(),
 	budgetId: z.string(),
 	categoryId: z.string().nullable(),
 	counterparty: z.string().nullable(),
@@ -68,6 +69,8 @@ export const transactionSchema = z.object({
 	id: z.string(),
 	kind: z.enum(["expense", "income", "transfer"]),
 	note: z.string().nullable(),
+	recurrence: z.enum(["none", "weekly", "monthly"]).nullable(),
+	seriesId: z.string().nullable(),
 	transferPairId: z.string().nullable(),
 	...timestamps,
 });
@@ -77,9 +80,26 @@ export const rateSchema = z.object({
 	rate: z.number().positive(),
 });
 
+// Enveloppe d'export complet de l'état de l'app, versionnée pour les
+// migrations futures à l'import.
+
+export const exportSchema = z.object({
+	accounts: z.array(accountSchema),
+	budgets: z.array(budgetSchema),
+	categories: z.array(categorySchema),
+	exportedAt: z.string(),
+	formatVersion: z.number().int().positive(),
+	rates: z.array(rateSchema),
+	settings: settingsSchema,
+	transactions: z.array(transactionSchema),
+});
+
+export type ExportEnvelope = z.infer<typeof exportSchema>;
+
 export type Settings = z.infer<typeof settingsSchema>;
 export type Rate = z.infer<typeof rateSchema>;
 export type Budget = z.infer<typeof budgetSchema>;
 export type Category = z.infer<typeof categorySchema>;
 export type Account = z.infer<typeof accountSchema>;
 export type Transaction = z.infer<typeof transactionSchema>;
+export const EXPORT_FORMAT_VERSION = 1;

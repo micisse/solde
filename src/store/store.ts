@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { db, deleteRate, loadRates, loadSettings, saveRate, saveSettings } from "@/db/db";
-import type { Account, Budget, Category, Rate, Settings, Transaction } from "@/domain/schema";
+import type { Account, Budget, Category, ExportEnvelope, Rate, Settings, Transaction } from "@/domain/schema";
 
 export interface SoldeState {
 	ready: boolean;
@@ -52,6 +52,7 @@ export interface NewTransactionInput {
 	categoryId?: string | null;
 	counterparty?: string | null;
 	note?: string | null;
+	recurrence?: Transaction["recurrence"];
 }
 
 export interface TransferInput {
@@ -67,6 +68,7 @@ export interface TransferInput {
 
 export interface SoldeActions {
 	initialize(): Promise<void>;
+	importEnvelope(envelope: ExportEnvelope): Promise<void>;
 	setTheme(theme: Settings["theme"]): Promise<void>;
 	setBaseCurrency(currency: string): Promise<void>;
 	createBudget(input: NewBudgetInput): Promise<Budget>;
@@ -81,7 +83,10 @@ export interface SoldeActions {
 	archiveAccount(id: string): Promise<void>;
 	createTransaction(input: NewTransactionInput): Promise<Transaction>;
 	updateTransaction(id: string, patch: Partial<Omit<Transaction, "createdAt">>): Promise<void>;
-	deleteTransaction(id: string): Promise<void>;
+	archiveTransaction(id: string): Promise<void>;
+	restoreTransaction(id: string): Promise<void>;
+	purgeTransaction(id: string): Promise<void>;
+	generateRecurring(): Promise<number>;
 	createTransfer(input: TransferInput): Promise<Transaction[]>;
 	setRate(rate: Rate): Promise<void>;
 	removeRate(currency: string): Promise<void>;
@@ -111,6 +116,10 @@ export const useSoldeStore = create<SoldeState & SoldeActions>((set, get) => ({
 
 	async archiveCategory(id) {
 		await get().updateCategory(id, { archived: true });
+	},
+
+	async archiveTransaction(id) {
+		await get().updateTransaction(id, { archived: true });
 	},
 	budgets: [],
 	categories: [],
@@ -184,6 +193,7 @@ export const useSoldeStore = create<SoldeState & SoldeActions>((set, get) => ({
 		const transaction: Transaction = {
 			accountId: input.accountId,
 			amountCents: input.amountCents,
+			archived: false,
 			budgetId: input.budgetId,
 			categoryId: input.categoryId ?? null,
 			counterparty: input.counterparty ?? null,
@@ -194,6 +204,8 @@ export const useSoldeStore = create<SoldeState & SoldeActions>((set, get) => ({
 			id: crypto.randomUUID(),
 			kind: input.kind,
 			note: input.note ?? null,
+			recurrence: input.recurrence ?? "none",
+			seriesId: null,
 			transferPairId: null,
 			updatedAt: timestamp,
 		};
@@ -208,6 +220,7 @@ export const useSoldeStore = create<SoldeState & SoldeActions>((set, get) => ({
 		const outgoing: Transaction = {
 			accountId: input.fromAccountId,
 			amountCents: input.amountCents,
+			archived: false,
 			budgetId: input.budgetId,
 			categoryId: null,
 			counterparty: null,
@@ -218,6 +231,8 @@ export const useSoldeStore = create<SoldeState & SoldeActions>((set, get) => ({
 			id: crypto.randomUUID(),
 			kind: "expense",
 			note: input.note ?? null,
+			recurrence: "none",
+			seriesId: null,
 			transferPairId: pairId,
 			updatedAt: timestamp,
 		};
@@ -232,9 +247,91 @@ export const useSoldeStore = create<SoldeState & SoldeActions>((set, get) => ({
 		return [outgoing, incoming];
 	},
 
-	async deleteTransaction(id) {
-		await db.transactions.delete(id);
-		set({ transactions: get().transactions.filter((x) => x.id !== id) });
+	// Génère les occurrences manquantes des séries récurrentes dans la période
+	// du budget actif, sans doublon : chaque occurrence porte la seriesId de
+	// sa série et la date est comparée aux dates déjà présentes.
+	async generateRecurring() {
+		const state = get();
+		const budget = state.budgets.find((b) => b.id === state.activeBudgetId && !b.archived);
+		if (!budget) {
+			return 0;
+		}
+		const recurring = state.transactions.filter(
+			(x) => x.budgetId === budget.id && (x.recurrence === "weekly" || x.recurrence === "monthly")
+		);
+		const created: Transaction[] = [];
+		const timestamp = nowIso();
+		const endDate = new Date(`${budget.endDate}T12:00:00`);
+		for (const origin of recurring) {
+			if (origin.seriesId !== null) {
+				continue;
+			}
+			const seriesId = origin.id;
+			const dates = new Set(
+				recurring
+					.filter((x) => x.seriesId === seriesId || x.id === seriesId)
+					.map((x) => x.date.slice(0, 10))
+			);
+			const stepDays = origin.recurrence === "weekly" ? 7 : 0;
+			let cursor = new Date(`${origin.date.slice(0, 10)}T12:00:00`);
+			for (let guard = 0; guard < 400; guard += 1) {
+				if (stepDays > 0) {
+					cursor = new Date(cursor.getTime() + stepDays * 86400000);
+				} else {
+					cursor = new Date(cursor);
+					cursor.setMonth(cursor.getMonth() + 1);
+				}
+				if (cursor.getTime() > endDate.getTime()) {
+					break;
+				}
+				const key = cursor.toISOString().slice(0, 10);
+				if (dates.has(key)) {
+					continue;
+				}
+				dates.add(key);
+				created.push({
+					...origin,
+					archived: false,
+					createdAt: timestamp,
+					date: `${key}T12:00:00.000Z`,
+					id: crypto.randomUUID(),
+					seriesId,
+					transferPairId: null,
+					updatedAt: timestamp,
+				});
+			}
+		}
+		if (created.length > 0) {
+			await db.transactions.bulkPut(created);
+			set({ transactions: [...get().transactions, ...created] });
+		}
+		return created.length;
+	},
+
+	// Remplace tout l'état par un export validé, utilisé par la restauration.
+	async importEnvelope(envelope) {
+		await db.budgets.clear();
+		await db.categories.clear();
+		await db.accounts.clear();
+		await db.transactions.clear();
+		await db.rates.clear();
+		await db.budgets.bulkPut(envelope.budgets);
+		await db.categories.bulkPut(envelope.categories);
+		await db.accounts.bulkPut(envelope.accounts);
+		await db.transactions.bulkPut(envelope.transactions);
+		await db.rates.bulkPut(envelope.rates.map((rate) => ({ ...rate, id: rate.currency })));
+		await saveSettings(envelope.settings);
+		const activeBudgetId =
+			envelope.budgets.filter((b) => !b.archived).sort(byStartDateDesc)[0]?.id ?? null;
+		set({
+			accounts: envelope.accounts,
+			activeBudgetId,
+			budgets: envelope.budgets,
+			categories: envelope.categories,
+			rates: envelope.rates,
+			settings: envelope.settings,
+			transactions: envelope.transactions,
+		});
 	},
 
 	async initialize() {
@@ -249,12 +346,21 @@ export const useSoldeStore = create<SoldeState & SoldeActions>((set, get) => ({
 		const activeBudgetId = budgets.filter((b) => !b.archived).sort(byStartDateDesc)[0]?.id ?? null;
 		set({ accounts, activeBudgetId, budgets, categories, rates, ready: true, settings, transactions });
 	},
+
+	async purgeTransaction(id) {
+		await db.transactions.delete(id);
+		set({ transactions: get().transactions.filter((x) => x.id !== id) });
+	},
 	rates: [],
 	ready: false,
 
 	async removeRate(currency) {
 		await deleteRate(currency);
 		set({ rates: get().rates.filter((r) => r.currency !== currency) });
+	},
+
+	async restoreTransaction(id) {
+		await get().updateTransaction(id, { archived: false });
 	},
 
 	async setActiveBudget(id) {
