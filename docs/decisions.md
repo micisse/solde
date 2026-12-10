@@ -69,3 +69,7 @@ Supprimer une transaction ne l'efface pas, elle passe en corbeille avec l'attrib
 ## D17 - Lucide comme banque d'icônes unique (2026-12-10)
 
 Lucide retenu comme banque d'icônes unique pour toute l'app : style de traits cohérent, bibliothèque React tree-shakable donc embarquée entièrement dans le bundle au build, aucun appel réseau, conforme à D10. Les actions secondaires deviennent des boutons icônes compacts avec title et aria-label, la navigation basse affiche icône et petit libellé, l'accent reste le bleu existant.
+
+## D18 - Charte visuelle et pattern de ligne (2026-12-10)
+
+Charte posée sur les pages test Accueil et Transactions avant propagation : espacements réduits avec marge proche des bords, sous-titre concis sous chaque titre de page, icônes colorées selon le sens de la donnée, animations courtes 150 à 250 ms, scrollbar masquée avec fondu de fin de scroll. Le pattern de ligne de transaction inspiré de l'app d'origine : titre ellipsis sur une ligne, date avec heure, montant aligné sur le titre, solde après transaction en petit dessous, glisser gauche pour archiver avec popup de confirmation conditionnée au réglage confirmActions, menu ellipsis des actions masqué tant qu'une seule action existe, tabs de comptes en contexte avec réinitialisation des filtres au changement, page détails au clic. La propagation aux autres pages attend la validation de la charte.

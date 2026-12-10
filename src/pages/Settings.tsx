@@ -65,7 +65,23 @@ export function Settings() {
 
 	return (
 		<div className="page">
-			<h1>{t("settings.title")}</h1>
+			<header className="page-header">
+				<h1>{t("settings.title")}</h1>
+			</header>
+			<section className="card">
+				<h2>{t("settings.confirmActionsTitle")}</h2>
+				<label className="toggle-row">
+					<input
+						checked={settings?.confirmActions ?? true}
+						onChange={(e) =>
+							void dispatch("settings/setConfirmActions", { confirm: e.target.checked })
+						}
+						type="checkbox"
+					/>
+					<span>{t("settings.confirmActionsLabel")}</span>
+				</label>
+				<p className="muted hint">{t("settings.confirmActionsHint")}</p>
+			</section>
 			<section className="card">
 				<h2>{t("settings.baseCurrency")}</h2>
 				<div className="form-row">

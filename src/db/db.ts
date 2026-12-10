@@ -66,7 +66,7 @@ export async function loadSettings(): Promise<Settings> {
 	if (stored) {
 		return settingsSchema.parse(stored);
 	}
-	const defaults: Settings = { baseCurrency: "EUR", locale: "fr", theme: "dark" };
+	const defaults: Settings = { baseCurrency: "EUR", confirmActions: true, locale: "fr", theme: "dark" };
 	await db.settings.put({ ...defaults, id: SETTINGS_ID });
 	return defaults;
 }

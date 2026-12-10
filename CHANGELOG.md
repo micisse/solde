@@ -2,6 +2,25 @@
 
 Tous les changements notables de ce projet sont documentés dans ce fichier.
 
+## [0.6.0] - 2026-12-10
+
+### Ajouté
+
+- Charte visuelle posée sur les pages test Accueil et Transactions : espacements réduits, sous-titres descriptifs sous les titres, icônes colorées selon le sens de la donnée, animations courtes de ouverture et d'apparition.
+- Tabs de comptes sur Transactions, scrollables horizontalement, avec le solde de chaque compte, le changement de tab réinitialise les filtres au contexte du compte.
+- Lignes de transactions repensues : titre sur une ligne avec ellipsis, date avec heure, montant aligné sur le titre, solde après la transaction affiché en petit sous le montant, calculé en temps réel.
+- Glisser vers la gauche pour archiver, fond rouge visible pendant le geste, action déclenchée au relâchement passé le seuil, clic neutralisé pendant le glisser.
+- Popup de confirmation des actions sensibles, pilotée par le réglage confirmActions dans Paramètres, activé par défaut, désactivé l'action est directe.
+- Composant RowActions prêt pour plusieurs actions par ligne : une seule action en bouton icône direct, plusieurs actions en menu ellipsis, masqué tant qu'il n'y a qu'une action.
+- Page détails transaction accessible au clic sur la ligne, avec retour, détail complet incluant note et récurrence.
+- Selecteur de budget actif sur Accueil, visible dès qu'il existe plusieurs budgets.
+- Scrollbar masquée globalement et fondu noir en bas de l'écran disparaissant en fin de scroll.
+
+### Corrigé
+
+- La capture de pointeur immédiate du glisser avalait les clics des boutons imbriqués, la capture ne démarre plus que lorsque le geste de glisser est engagé.
+- Le listener global de fermeture du menu d'actions se déclenchait sur le pointerdown avant le clic, les actions du menu étaient inaccessibles, la fermeture ignore désormais les clics à l'intérieur du menu.
+
 ## [0.5.0] - 2026-12-10
 
 ### Ajouté

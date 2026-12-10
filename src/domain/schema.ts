@@ -14,6 +14,9 @@ const timestamps = {
 
 export const settingsSchema = z.object({
 	baseCurrency: currencyCodeSchema,
+	// Demande une popup de confirmation avant les actions destructrices
+	// comme l'archivage par glisser. Désactivé, l'action est directe.
+	confirmActions: z.boolean().default(true),
 	locale: z.enum(["fr", "en"]),
 	theme: z.enum(["dark", "light"]),
 });

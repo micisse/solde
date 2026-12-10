@@ -9,12 +9,24 @@ import {
 	X,
 } from "lucide-react";
 import { useState } from "react";
-import { parseAmountToCents } from "@/domain/money";
+import { useNavigate } from "react-router-dom";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { RowActions } from "@/components/RowActions";
+import { SwipeRow } from "@/components/SwipeRow";
+import { accountBalanceCents } from "@/domain/budget";
+import { formatCents, parseAmountToCents } from "@/domain/money";
 import { t } from "@/i18n";
 import { dispatch } from "@/store/commands";
 import { useSoldeStore } from "@/store/store";
 
-const dateFormatter = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric" });
+const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
+	day: "2-digit",
+	hour: "2-digit",
+	minute: "2-digit",
+	month: "short",
+	year: "numeric",
+});
+
 const today = (): string => new Date().toISOString().slice(0, 10);
 
 interface FormState {
@@ -66,15 +78,19 @@ const emptyForm = (accountId: string): FormState => ({
 });
 
 export function Transactions() {
+	const navigate = useNavigate();
 	const budgets = useSoldeStore((s) => s.budgets);
 	const activeBudgetId = useSoldeStore((s) => s.activeBudgetId);
 	const accounts = useSoldeStore((s) => s.accounts);
 	const categories = useSoldeStore((s) => s.categories);
 	const transactions = useSoldeStore((s) => s.transactions);
+	const settings = useSoldeStore((s) => s.settings);
 	const [form, setForm] = useState<FormState | null>(null);
 	const [filters, setFilters] = useState<Filters>(emptyFilters());
-	const [showTrash, setShowTrash] = useState(false);
 	const [filtersOpen, setFiltersOpen] = useState(false);
+	const [showTrash, setShowTrash] = useState(false);
+	const [activeAccountId, setActiveAccountId] = useState<string | null>(null);
+	const [pendingSwipe, setPendingSwipe] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 
 	const active = budgets.find((b) => b.id === activeBudgetId);
@@ -85,50 +101,75 @@ export function Transactions() {
 		return null;
 	}
 
+	// Le compte sélectionné par les tabs ; changement de tab = contexte neuf,
+	// les filtres reviennent à leurs valeurs par défaut.
+	const selectedAccountId = activeAccountId ?? usableAccounts[0]?.id ?? "";
+
+	const switchAccount = (accountId: string) => {
+		setActiveAccountId(accountId);
+		setFilters(emptyFilters());
+	};
+
 	const scoped = transactions.filter((x) => x.budgetId === active.id && !x.archived);
 	const trash = transactions.filter((x) => x.budgetId === active.id && x.archived);
 
 	const minCents = parseAmountToCents(filters.amountMin);
 	const maxCents = parseAmountToCents(filters.amountMax);
 
-	const filtered = scoped.filter((x) => {
-		const day = x.date.slice(0, 10);
-		if (filters.from !== "" && day < filters.from) {
-			return false;
-		}
-		if (filters.to !== "" && day > filters.to) {
-			return false;
-		}
-		if (filters.kind !== "" && x.kind !== filters.kind) {
-			return false;
-		}
-		if (filters.categoryId !== "" && x.categoryId !== filters.categoryId) {
-			return false;
-		}
-		if (filters.accountId !== "" && x.accountId !== filters.accountId) {
-			return false;
-		}
-		if (minCents !== null && x.amountCents < minCents) {
-			return false;
-		}
-		if (maxCents !== null && x.amountCents > maxCents) {
-			return false;
-		}
-		if (filters.search.trim() !== "") {
-			const needle = filters.search.trim().toLowerCase();
-			const haystack = `${x.description} ${x.counterparty ?? ""} ${x.note ?? ""}`.toLowerCase();
-			if (!haystack.includes(needle)) {
+	const filtered = scoped
+		.filter((x) => x.accountId === selectedAccountId)
+		.filter((x) => {
+			const day = x.date.slice(0, 10);
+			if (filters.from !== "" && day < filters.from) {
 				return false;
 			}
-		}
-		return true;
-	});
+			if (filters.to !== "" && day > filters.to) {
+				return false;
+			}
+			if (filters.kind !== "" && x.kind !== filters.kind) {
+				return false;
+			}
+			if (filters.categoryId !== "" && x.categoryId !== filters.categoryId) {
+				return false;
+			}
+			if (minCents !== null && x.amountCents < minCents) {
+				return false;
+			}
+			if (maxCents !== null && x.amountCents > maxCents) {
+				return false;
+			}
+			if (filters.search.trim() !== "") {
+				const needle = filters.search.trim().toLowerCase();
+				const haystack = `${x.description} ${x.counterparty ?? ""} ${x.note ?? ""}`.toLowerCase();
+				if (!haystack.includes(needle)) {
+					return false;
+				}
+			}
+			return true;
+		})
+		.sort((a, b) => b.date.localeCompare(a.date));
 
-	const activeFilterCount = Object.values(filters).filter((v) => v.trim() !== "").length;
+	// Solde courant affiché sous chaque montant : solde du compte après la
+	// transaction, calculé du plus ancien au plus récent.
+	const accountTxs = transactions
+		.filter((x) => !x.archived && x.accountId === selectedAccountId)
+		.sort((a, b) => a.date.localeCompare(b.date));
+	const selectedAccount = usableAccounts.find((a) => a.id === selectedAccountId);
+	let running = selectedAccount?.initialBalanceCents ?? 0;
+	const balanceAfter = new Map<string, number>();
+	for (const tx of accountTxs) {
+		if (tx.kind === "income") {
+			running += tx.amountCents;
+		} else if (tx.kind === "expense") {
+			running -= tx.amountCents;
+		}
+		balanceAfter.set(tx.id, running);
+	}
 
 	const categoryName = (categoryId: string | null): string =>
 		categories.find((c) => c.id === categoryId)?.name ?? "";
-	const accountName = (accountId: string): string => accounts.find((a) => a.id === accountId)?.name ?? "";
+
+	const activeFilterCount = Object.values(filters).filter((v) => v.trim() !== "").length;
 
 	const submit = async () => {
 		if (!form) {
@@ -177,6 +218,7 @@ export function Transactions() {
 		}
 		setError(null);
 		setForm(null);
+		switchAccount(account.id);
 	};
 
 	const generate = async () => {
@@ -186,20 +228,30 @@ export function Transactions() {
 		}
 	};
 
+	const archiveWithGuard = (id: string) => {
+		if (settings?.confirmActions) {
+			setPendingSwipe(id);
+			return;
+		}
+		void dispatch("transaction/archive", { id });
+	};
+
 	return (
 		<div className="page">
-			<h1>{t("transactions.title")}</h1>
+			<header className="page-header">
+				<p className="page-kicker">{t("transactions.subtitle")}</p>
+				<h1>{t("transactions.title")}</h1>
+			</header>
 			{!form && (
 				<div className="toolbar">
 					<button
 						aria-label={t("transactions.newTransaction")}
-						className="btn-primary"
-						onClick={() => setForm(emptyForm(usableAccounts[0]?.id ?? ""))}
+						className="btn-primary icon-btn"
+						onClick={() => setForm(emptyForm(selectedAccountId))}
 						title={t("transactions.newTransaction")}
 						type="button"
 					>
-						<CirclePlus aria-hidden="true" size={18} />
-						{t("common.add")}
+						<CirclePlus size={20} />
 					</button>
 					<button
 						aria-label={t("transactions.generateRecurring")}
@@ -222,6 +274,32 @@ export function Transactions() {
 				</div>
 			)}
 			{usableAccounts.length === 0 && <p className="muted">{t("transactions.emptyAccounts")}</p>}
+			{usableAccounts.length > 0 && (
+				<div className="account-tabs" role="tablist">
+					{usableAccounts.map((account) => (
+						<button
+							aria-selected={account.id === selectedAccountId}
+							className={`account-tab ${account.id === selectedAccountId ? "active" : ""}`}
+							key={account.id}
+							onClick={() => switchAccount(account.id)}
+							role="tab"
+							type="button"
+						>
+							<span className="account-tab-name">{account.name}</span>
+							<span className="account-tab-balance">
+								{formatCents(
+									accountBalanceCents(
+										account.initialBalanceCents,
+										transactions,
+										account.id
+									),
+									account.currency
+								)}
+							</span>
+						</button>
+					))}
+				</div>
+			)}
 			{form && (
 				<form
 					className="card form"
@@ -396,7 +474,7 @@ export function Transactions() {
 						size={16}
 					/>
 				</button>
-				{filtersOpen && (
+				<div className={`filters-wrap ${filtersOpen ? "open" : ""}`}>
 					<div className="filters">
 						<label>
 							{t("transactions.search")}
@@ -428,20 +506,6 @@ export function Transactions() {
 									<option key={c.id} value={c.id}>
 										{c.parentId ? `${categoryName(c.parentId)} › ` : ""}
 										{c.name}
-									</option>
-								))}
-							</select>
-						</label>
-						<label>
-							{t("transactions.account")}
-							<select
-								onChange={(e) => setFilters({ ...filters, accountId: e.target.value })}
-								value={filters.accountId}
-							>
-								<option value="">{t("common.all")}</option>
-								{accounts.map((a) => (
-									<option key={a.id} value={a.id}>
-										{a.name}
 									</option>
 								))}
 							</select>
@@ -488,52 +552,52 @@ export function Transactions() {
 							<X size={16} />
 						</button>
 					</div>
-				)}
+				</div>
 			</section>
 			<ul className="list">
-				{filtered
-					.sort((a, b) => b.date.localeCompare(a.date))
-					.map((transaction) => (
-						<li className="transaction-row" key={transaction.id}>
+				{filtered.map((transaction) => (
+					<SwipeRow key={transaction.id} onSwipe={() => archiveWithGuard(transaction.id)}>
+						<div
+							className="transaction-row clickable"
+							onClick={() => navigate(`/transactions/${transaction.id}`)}
+							role="button"
+							tabIndex={0}
+						>
 							<div className="transaction-main">
-								<strong>{transaction.description}</strong>
+								<strong className="transaction-title">{transaction.description}</strong>
 								<p className="muted transaction-meta">
-									{dateFormatter.format(new Date(transaction.date))} ·{" "}
-									{accountName(transaction.accountId)}
-									{transaction.categoryId
-										? ` · ${categoryName(transaction.categoryId)}`
-										: ""}
-									{transaction.counterparty ? ` · ${transaction.counterparty}` : ""}
-									{transaction.recurrence === "weekly" ||
-									transaction.recurrence === "monthly"
-										? ` · ${t("transactions.recurrenceBadge")}`
-										: ""}
+									{dateFormatter.format(new Date(transaction.date))}
 								</p>
 							</div>
-							<span
-								className={transaction.kind === "income" ? "amount income" : "amount expense"}
-							>
-								{transaction.kind === "income" ? "+" : "-"}
-								{new Intl.NumberFormat("fr-FR", {
-									currency: transaction.currency,
-									style: "currency",
-								}).format(transaction.amountCents / 100)}
-							</span>
-							<span className="row-actions">
-								<button
-									aria-label={t("transactions.archive")}
-									className="icon-btn"
-									onClick={() =>
-										void dispatch("transaction/archive", { id: transaction.id })
+							<div className="transaction-amounts">
+								<span
+									className={
+										transaction.kind === "income" ? "amount income" : "amount expense"
 									}
-									title={t("transactions.archive")}
-									type="button"
 								>
-									<Archive size={16} />
-								</button>
-							</span>
-						</li>
-					))}
+									{transaction.kind === "income" ? "+" : "-"}
+									{new Intl.NumberFormat("fr-FR", {
+										currency: transaction.currency,
+										style: "currency",
+									}).format(transaction.amountCents / 100)}
+								</span>
+								<span className="amount-after">
+									{t("transactions.balanceAfter")}{" "}
+									{formatCents(balanceAfter.get(transaction.id) ?? 0, transaction.currency)}
+								</span>
+							</div>
+							<RowActions
+								actions={[
+									{
+										icon: <Archive size={16} />,
+										label: t("transactions.archive"),
+										onRun: () => archiveWithGuard(transaction.id),
+									},
+								]}
+							/>
+						</div>
+					</SwipeRow>
+				))}
 				{filtered.length === 0 && <li className="muted">{t("transactions.noResults")}</li>}
 			</ul>
 			{showTrash && (
@@ -542,42 +606,45 @@ export function Transactions() {
 					{trash.length === 0 && <p className="muted">{t("transactions.trashEmpty")}</p>}
 					<ul className="list">
 						{trash.map((transaction) => (
-							<li className="transaction-row" key={transaction.id}>
+							<li className="transaction-row trash-row" key={transaction.id}>
 								<div className="transaction-main">
-									<strong>{transaction.description}</strong>
+									<strong className="transaction-title">{transaction.description}</strong>
 									<p className="muted transaction-meta">
-										{dateFormatter.format(new Date(transaction.date))} ·{" "}
-										{accountName(transaction.accountId)}
+										{dateFormatter.format(new Date(transaction.date))}
 									</p>
 								</div>
-								<span className="row-actions">
-									<button
-										aria-label={t("common.restore")}
-										className="icon-btn"
-										onClick={() =>
-											void dispatch("transaction/restore", { id: transaction.id })
-										}
-										title={t("common.restore")}
-										type="button"
-									>
-										<RotateCcw size={16} />
-									</button>
-									<button
-										aria-label={t("common.deleteForever")}
-										className="icon-btn danger"
-										onClick={() =>
-											void dispatch("transaction/purge", { id: transaction.id })
-										}
-										title={t("common.deleteForever")}
-										type="button"
-									>
-										<Trash2 size={16} />
-									</button>
-								</span>
+								<RowActions
+									actions={[
+										{
+											icon: <RotateCcw size={16} />,
+											label: t("common.restore"),
+											onRun: () =>
+												void dispatch("transaction/restore", { id: transaction.id }),
+										},
+										{
+											danger: true,
+											icon: <Trash2 size={16} />,
+											label: t("common.deleteForever"),
+											onRun: () =>
+												void dispatch("transaction/purge", { id: transaction.id }),
+										},
+									]}
+								/>
 							</li>
 						))}
 					</ul>
 				</section>
+			)}
+			{pendingSwipe && (
+				<ConfirmDialog
+					message={t("transactions.archiveConfirm")}
+					onCancel={() => setPendingSwipe(null)}
+					onConfirm={() => {
+						void dispatch("transaction/archive", { id: pendingSwipe });
+						setPendingSwipe(null);
+					}}
+					title={t("common.confirmTitle")}
+				/>
 			)}
 		</div>
 	);

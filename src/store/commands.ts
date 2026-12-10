@@ -68,6 +68,7 @@ const payloads = {
 	"rates/set": z.object({ currency, rate: z.number().positive() }),
 	"recurring/generate": z.object({}).optional(),
 	"settings/setBaseCurrency": z.object({ currency }),
+	"settings/setConfirmActions": z.object({ confirm: z.boolean() }),
 	"settings/setTheme": z.object({ theme: z.enum(["dark", "light"]) }),
 	"transaction/archive": z.object({ id: z.string() }),
 	"transaction/create": z.object({
@@ -122,6 +123,8 @@ function omitUndefined<T extends object>(obj: T): Partial<T> {
 export async function dispatch(name: CommandName, payload: unknown): Promise<unknown> {
 	const store = useSoldeStore.getState();
 	switch (name) {
+		case "settings/setConfirmActions":
+			return store.setConfirmActions(payloads["settings/setConfirmActions"].parse(payload).confirm);
 		case "settings/setTheme":
 			return store.setTheme(payloads["settings/setTheme"].parse(payload).theme);
 		case "settings/setBaseCurrency":

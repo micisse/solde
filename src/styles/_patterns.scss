@@ -1,0 +1,368 @@
+@use "variables" as *;
+
+// Charte visuelle : en-têtes de page, dialogues, glissement des lignes,
+// tabs de comptes, menus d'actions, fondu de scroll, animations.
+
+.page-header {
+	margin: 4px 0 12px;
+
+	h1 {
+		margin: 2px 0 0;
+	}
+}
+
+.page-kicker {
+	margin: 0;
+	font-size: 0.78rem;
+	color: var(--muted);
+}
+
+// Ouverture des filtres par glissement, plus de rendu sec.
+
+.filters-wrap {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows 0.25s ease;
+
+	&.open {
+		grid-template-rows: 1fr;
+	}
+
+	> .filters {
+		min-height: 0;
+		overflow: hidden;
+	}
+}
+
+// Tabs de comptes au-dessus des transactions.
+
+.account-tabs {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 12px;
+	overflow-x: auto;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+.account-tab {
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	gap: 2px;
+	align-items: flex-start;
+	padding: 8px 12px;
+	color: var(--muted);
+	cursor: pointer;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: $radius-control;
+	transition: border-color 0.15s ease, color 0.15s ease;
+
+	&.active {
+		color: var(--text);
+		border-color: var(--accent);
+	}
+
+	.account-tab-name {
+		font-size: 0.85rem;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.account-tab-balance {
+		font-size: 0.75rem;
+		white-space: nowrap;
+	}
+}
+
+// Lignes de transaction : titre tronqué, montants alignés à droite.
+
+.transaction-row.clickable {
+	cursor: pointer;
+}
+
+.transaction-title {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.transaction-amounts {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	align-items: flex-end;
+	text-align: right;
+}
+
+.amount-after {
+	font-size: 0.72rem;
+	color: var(--muted);
+	white-space: nowrap;
+}
+
+// Glissement vers la gauche avec fond rouge.
+
+.swipe-row {
+	position: relative;
+	overflow: hidden;
+	border-bottom: 1px solid var(--border);
+
+	&:last-child {
+		border-bottom: none;
+	}
+
+	.swipe-bg {
+		position: absolute;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		display: flex;
+		width: 88px;
+		align-items: center;
+		justify-content: center;
+		color: #fff;
+		background: var(--red);
+	}
+
+	.swipe-content {
+		position: relative;
+		background: var(--bg);
+		touch-action: pan-y;
+	}
+
+	.transaction-row {
+		border-bottom: none;
+	}
+}
+
+// Menu d'actions à ellipsis, affiché dès deux actions sur la ligne.
+
+.row-actions-menu {
+	position: relative;
+	display: inline-flex;
+
+	.actions-menu {
+		position: absolute;
+		z-index: 20;
+		top: calc(100% + 6px);
+		right: 0;
+		display: flex;
+		min-width: 180px;
+		flex-direction: column;
+		gap: 4px;
+		padding: 6px;
+		background: var(--surface);
+		border: 1px solid var(--border);
+		border-radius: $radius-control;
+		box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+
+		button {
+			display: flex;
+			gap: 8px;
+			align-items: center;
+			padding: 8px 10px;
+			font-size: 0.85rem;
+			color: var(--text);
+			background: transparent;
+			border: none;
+			border-radius: 6px;
+
+			&:hover {
+				background: var(--surface-2);
+			}
+
+			&.danger {
+				color: var(--red);
+			}
+		}
+	}
+}
+
+// Popup de confirmation des actions sensibles.
+
+.dialog-backdrop {
+	position: fixed;
+	z-index: 50;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgb(0 0 0 / 55%);
+	animation: fade-in 0.15s ease;
+}
+
+.dialog {
+	width: 100%;
+	max-width: 360px;
+	padding: 16px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: $radius-card;
+	animation: pop-in 0.18s ease;
+
+	.dialog-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+
+		h2 {
+			margin: 0;
+			font-size: 1rem;
+		}
+	}
+
+	.dialog-message {
+		margin: 12px 0 16px;
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+
+	.dialog-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: 8px;
+	}
+}
+
+// Fondu noir de bas de page quand le contenu déborde.
+
+.scroll-fade {
+	position: fixed;
+	z-index: 30;
+	right: 0;
+	bottom: 60px;
+	left: 0;
+	height: 44px;
+	pointer-events: none;
+	opacity: 0;
+	background: linear-gradient(to top, rgb(0 0 0 / 45%), transparent);
+	transition: opacity 0.2s ease;
+
+	&.visible {
+		opacity: 1;
+	}
+}
+
+@media (min-width: $breakpoint-desktop) {
+	.scroll-fade {
+		bottom: 0;
+	}
+}
+
+// Toggle des paramètres.
+
+.toggle-row {
+	flex-direction: row;
+	gap: 10px;
+	align-items: center;
+	color: var(--text);
+
+	input[type="checkbox"] {
+		width: 18px;
+		height: 18px;
+		padding: 0;
+		accent-color: var(--accent);
+	}
+}
+
+// Sélecteur de budget dans la carte hero.
+
+.budget-select {
+	select {
+		padding: 6px 10px;
+		font-size: 0.85rem;
+	}
+}
+
+// Page détails et lien retour.
+
+.detail-list {
+	margin: 12px 0 0;
+
+	div {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 8px 0;
+		border-bottom: 1px solid var(--border);
+
+		&:last-child {
+			border-bottom: none;
+		}
+	}
+
+	dt {
+		display: flex;
+		gap: 6px;
+		align-items: center;
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+
+	dd {
+		margin: 0;
+		font-size: 0.9rem;
+		text-align: right;
+	}
+}
+
+.detail-description {
+	margin: 8px 0 0;
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+.back-link {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	color: var(--accent);
+	text-decoration: none;
+}
+
+// Animations légères pour rendre l'app vivante.
+
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes pop-in {
+	from {
+		opacity: 0;
+		transform: scale(0.96) translateY(6px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.list > li {
+	animation: fade-up 0.2s ease;
+}

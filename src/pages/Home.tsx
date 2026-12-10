@@ -47,6 +47,7 @@ export function Home() {
 	if (!active) {
 		return <Onboarding />;
 	}
+	const usableBudgets = budgets.filter((b) => !b.archived);
 
 	const baseCurrency = settings?.baseCurrency ?? active.currency;
 	const ratesMap: Record<string, number> = {};
@@ -108,12 +109,27 @@ export function Home() {
 		<div className="page">
 			<section className="card budget-hero">
 				<div>
+					<p className="page-kicker">{t("home.activeBudget")}</p>
 					<h1>{active.name}</h1>
 					<p className="muted period">
 						<CalendarDays aria-hidden="true" size={14} />
 						{formatDate(active.startDate)} au {formatDate(active.endDate)}
 					</p>
 				</div>
+				{usableBudgets.length > 1 && (
+					<label className="budget-select">
+						<select
+							onChange={(e) => void dispatch("budget/setActive", { id: e.target.value })}
+							value={active.id}
+						>
+							{usableBudgets.map((b) => (
+								<option key={b.id} value={b.id}>
+									{b.name}
+								</option>
+							))}
+						</select>
+					</label>
+				)}
 				<span className="hero-badge">
 					<TrendingUp aria-hidden="true" size={16} />
 					{spentPercent} % {t("home.totals.spentPercent").toLowerCase()}
@@ -123,7 +139,7 @@ export function Home() {
 				{stats.map((stat) => (
 					<div className="card stat" key={stat.label}>
 						<span className="stat-label">
-							<stat.icon aria-hidden="true" className="stat-icon" size={16} />
+							<stat.icon aria-hidden="true" className={`stat-icon ${stat.tone}`} size={16} />
 							{stat.label}
 						</span>
 						<span className={`stat-value ${stat.tone}`}>
@@ -210,7 +226,6 @@ export function Home() {
 						.map((p) => (
 							<li className="progress-row" key={p.category.id}>
 								<div className="progress-head">
-									<span className="dot" style={{ background: p.category.color }} />
 									<span>{p.category.name}</span>
 									<span className="muted">
 										{formatCents(p.spentCents, baseCurrency)} /{" "}

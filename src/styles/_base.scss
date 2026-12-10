@@ -6,6 +6,15 @@
 	box-sizing: border-box;
 }
 
+// Scrollbar masquée, le fondu de bas de page indique le contenu restant.
+html {
+	scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+	display: none;
+}
+
 body {
 	min-height: 100vh;
 	margin: 0;

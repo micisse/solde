@@ -71,6 +71,7 @@ export interface SoldeActions {
 	importEnvelope(envelope: ExportEnvelope): Promise<void>;
 	setTheme(theme: Settings["theme"]): Promise<void>;
 	setBaseCurrency(currency: string): Promise<void>;
+	setConfirmActions(confirm: boolean): Promise<void>;
 	createBudget(input: NewBudgetInput): Promise<Budget>;
 	updateBudget(id: string, patch: Partial<Omit<Budget, "createdAt">>): Promise<void>;
 	setActiveBudget(id: string | null): Promise<void>;
@@ -373,6 +374,16 @@ export const useSoldeStore = create<SoldeState & SoldeActions>((set, get) => ({
 			return;
 		}
 		const next = { ...settings, baseCurrency: currency };
+		await saveSettings(next);
+		set({ settings: next });
+	},
+
+	async setConfirmActions(confirm) {
+		const settings = get().settings;
+		if (!settings) {
+			return;
+		}
+		const next = { ...settings, confirmActions: confirm };
 		await saveSettings(next);
 		set({ settings: next });
 	},

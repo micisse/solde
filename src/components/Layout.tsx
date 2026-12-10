@@ -9,7 +9,8 @@ import {
 	Tags,
 	Wallet,
 } from "lucide-react";
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { t } from "@/i18n";
 import { dispatch } from "@/store/commands";
 import { useSoldeStore } from "@/store/store";
@@ -25,6 +26,26 @@ const links: { icon: LucideIcon; labelKey: string; to: string }[] = [
 
 export function Layout() {
 	const settings = useSoldeStore((s) => s.settings);
+	const location = useLocation();
+	const [showFade, setShowFade] = useState(false);
+
+	// Fondu noir en bas de la zone scrollable : masqué la scrollbar,
+	// il indique qu'il reste du contenu, et disparaît en bas de page.
+	useEffect(() => {
+		const onScroll = () => {
+			const doc = document.documentElement;
+			const scrollable = doc.scrollHeight - window.innerHeight > 16;
+			const atBottom = window.scrollY + window.innerHeight >= doc.scrollHeight - 32;
+			setShowFade(scrollable && !atBottom);
+		};
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		window.addEventListener("resize", onScroll);
+		return () => {
+			window.removeEventListener("scroll", onScroll);
+			window.removeEventListener("resize", onScroll);
+		};
+	}, [location.pathname]);
 
 	const toggleTheme = () => {
 		if (!settings) {
@@ -62,6 +83,7 @@ export function Layout() {
 			<main className="content">
 				<Outlet />
 			</main>
+			<div aria-hidden="true" className={`scroll-fade ${showFade ? "visible" : ""}`} />
 			<nav className="bottom-nav">
 				{links.map((link) => (
 					<NavLink end={link.to === "/"} key={link.to} to={link.to}>
