@@ -10,6 +10,7 @@ Suivi des tâches par phase. Les cartes passent de "À faire" vers "En cours" pu
 | P1 | Squelette PWA, persistance, store | Fait |
 | P2 | Écrans coeur : budget, catégories, transactions, comptes, tableau de bord | Fait |
 | P3 | Filtres, récurrences, export/import JSON | Fait |
+| P3.5 | Redesign visuel, icônes Lucide, itérations page par page | En cours |
 | P4 | APK Capacitor, versioning | À faire |
 | P5 | Couche IA : commandes structurées validées | À faire |
 | P6 | Syncthing, analytique, extras | À faire |

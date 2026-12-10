@@ -1,3 +1,17 @@
+import {
+	ArrowDownRight,
+	ArrowUpRight,
+	CalendarDays,
+	ChartPie,
+	type LucideIcon,
+	Pencil,
+	PiggyBank,
+	Scale,
+	Target,
+	TrendingUp,
+	Wallet,
+	X,
+} from "lucide-react";
 import { useState } from "react";
 import { computeCategoryProgress, computeTotals } from "@/domain/budget";
 import { formatCents, parseAmountToCents } from "@/domain/money";
@@ -66,14 +80,25 @@ export function Home() {
 		setGoalInput(null);
 	};
 
-	const stats = [
-		{ cents: totals.incomeCents, label: t("home.totals.income"), tone: "income" },
-		{ cents: totals.expenseCents, label: t("home.totals.expenses"), tone: "expense" },
-		{ cents: totals.savingsCents, label: t("home.totals.savings"), tone: "" },
-		{ cents: budgetedCents, label: t("home.totals.budgeted"), tone: "" },
-		{ cents: totals.incomeCents - totals.expenseCents, label: t("home.totals.provisional"), tone: "" },
+	const stats: { cents: number; icon: LucideIcon; label: string; tone: string }[] = [
+		{ cents: totals.incomeCents, icon: ArrowUpRight, label: t("home.totals.income"), tone: "income" },
+		{
+			cents: totals.expenseCents,
+			icon: ArrowDownRight,
+			label: t("home.totals.expenses"),
+			tone: "expense",
+		},
+		{ cents: totals.savingsCents, icon: PiggyBank, label: t("home.totals.savings"), tone: "" },
+		{ cents: budgetedCents, icon: Wallet, label: t("home.totals.budgeted"), tone: "" },
+		{
+			cents: totals.incomeCents - totals.expenseCents,
+			icon: Scale,
+			label: t("home.totals.provisional"),
+			tone: "",
+		},
 		{
 			cents: remainingCents,
+			icon: TrendingUp,
 			label: t("home.totals.remaining"),
 			tone: remainingCents < 0 ? "expense" : "",
 		},
@@ -81,28 +106,37 @@ export function Home() {
 
 	return (
 		<div className="page">
-			<section className="card">
-				<h1>{active.name}</h1>
-				<p className="muted">
-					{t("home.period")} : {formatDate(active.startDate)} au {formatDate(active.endDate)}
-				</p>
+			<section className="card budget-hero">
+				<div>
+					<h1>{active.name}</h1>
+					<p className="muted period">
+						<CalendarDays aria-hidden="true" size={14} />
+						{formatDate(active.startDate)} au {formatDate(active.endDate)}
+					</p>
+				</div>
+				<span className="hero-badge">
+					<TrendingUp aria-hidden="true" size={16} />
+					{spentPercent} % {t("home.totals.spentPercent").toLowerCase()}
+				</span>
 			</section>
 			<section className="stat-grid">
 				{stats.map((stat) => (
 					<div className="card stat" key={stat.label}>
-						<span className="stat-label">{stat.label}</span>
+						<span className="stat-label">
+							<stat.icon aria-hidden="true" className="stat-icon" size={16} />
+							{stat.label}
+						</span>
 						<span className={`stat-value ${stat.tone}`}>
 							{formatCents(stat.cents, baseCurrency)}
 						</span>
 					</div>
 				))}
-				<div className="card stat">
-					<span className="stat-label">{t("home.totals.spentPercent")}</span>
-					<span className="stat-value">{spentPercent} %</span>
-				</div>
 			</section>
-			<section className="card">
-				<h2>{t("home.gauge.title")}</h2>
+			<section className="card goal-card">
+				<h2>
+					<Target aria-hidden="true" className="card-icon" size={18} />
+					{t("home.gauge.title")}
+				</h2>
 				{savingsGoal === null ? (
 					goalInput === null ? (
 						<button onClick={() => setGoalInput("0")} type="button">
@@ -124,8 +158,14 @@ export function Home() {
 							<button className="btn-primary" type="submit">
 								{t("common.save")}
 							</button>
-							<button onClick={() => setGoalInput(null)} type="button">
-								{t("common.cancel")}
+							<button
+								aria-label={t("common.cancel")}
+								className="icon-btn"
+								onClick={() => setGoalInput(null)}
+								title={t("common.cancel")}
+								type="button"
+							>
+								<X size={16} />
 							</button>
 						</form>
 					)
@@ -144,14 +184,23 @@ export function Home() {
 							{formatCents(savingsGoal, baseCurrency)}
 							{goalReached ? ` · ${t("home.gauge.reached")}` : ""}
 						</p>
-						<button onClick={() => setGoalInput(String(savingsGoal / 100))} type="button">
-							{t("common.edit")}
+						<button
+							aria-label={t("common.edit")}
+							className="icon-btn"
+							onClick={() => setGoalInput(String(savingsGoal / 100))}
+							title={t("common.edit")}
+							type="button"
+						>
+							<Pencil size={16} />
 						</button>
 					</>
 				)}
 			</section>
 			<section className="card">
-				<h2>{t("home.progress")}</h2>
+				<h2>
+					<ChartPie aria-hidden="true" className="card-icon" size={18} />
+					{t("home.progress")}
+				</h2>
 				{progress.filter((p) => p.budgetedCents > 0).length === 0 && (
 					<p className="muted">{t("home.noProgress")}</p>
 				)}

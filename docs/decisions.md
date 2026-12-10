@@ -65,3 +65,7 @@ Les styles passent du CSS pur au SCSS avec des partials par domaine : _variables
 ## D16 - Suppression douce des transactions (2026-12-10)
 
 Supprimer une transaction ne l'efface pas, elle passe en corbeille avec l'attribut archived. La restauration ramène la transaction à la liste, la purge définitive n'existe que depuis la corbeille. Les budgets, catégories et comptes gardent leur archivage simple.
+
+## D17 - Lucide comme banque d'icônes unique (2026-12-10)
+
+Lucide retenu comme banque d'icônes unique pour toute l'app : style de traits cohérent, bibliothèque React tree-shakable donc embarquée entièrement dans le bundle au build, aucun appel réseau, conforme à D10. Les actions secondaires deviennent des boutons icônes compacts avec title et aria-label, la navigation basse affiche icône et petit libellé, l'accent reste le bleu existant.

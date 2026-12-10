@@ -1,15 +1,26 @@
+import {
+	ArrowLeftRight,
+	CreditCard,
+	Home as HomeIcon,
+	type LucideIcon,
+	Moon,
+	Settings,
+	Sun,
+	Tags,
+	Wallet,
+} from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { t } from "@/i18n";
 import { dispatch } from "@/store/commands";
 import { useSoldeStore } from "@/store/store";
 
-const links = [
-	{ labelKey: "nav.home", to: "/" },
-	{ labelKey: "nav.budget", to: "/budget" },
-	{ labelKey: "nav.categories", to: "/categories" },
-	{ labelKey: "nav.accounts", to: "/accounts" },
-	{ labelKey: "nav.settings", to: "/settings" },
-	{ labelKey: "nav.transactions", to: "/transactions" },
+const links: { icon: LucideIcon; labelKey: string; to: string }[] = [
+	{ icon: HomeIcon, labelKey: "nav.home", to: "/" },
+	{ icon: ArrowLeftRight, labelKey: "nav.transactions", to: "/transactions" },
+	{ icon: Wallet, labelKey: "nav.budget", to: "/budget" },
+	{ icon: Tags, labelKey: "nav.categories", to: "/categories" },
+	{ icon: CreditCard, labelKey: "nav.accounts", to: "/accounts" },
+	{ icon: Settings, labelKey: "nav.settings", to: "/settings" },
 ];
 
 export function Layout() {
@@ -31,13 +42,20 @@ export function Layout() {
 				<nav className="nav-list">
 					{links.map((link) => (
 						<NavLink end={link.to === "/"} key={link.to} to={link.to}>
-							{t(link.labelKey)}
+							<link.icon aria-hidden="true" size={18} />
+							<span>{t(link.labelKey)}</span>
 						</NavLink>
 					))}
 				</nav>
 				{settings && (
-					<button className="theme-toggle" onClick={toggleTheme} type="button">
-						{settings.theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+					<button
+						aria-label={settings.theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+						className="icon-btn theme-toggle"
+						onClick={toggleTheme}
+						title={settings.theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
+						type="button"
+					>
+						{settings.theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
 					</button>
 				)}
 			</aside>
@@ -47,7 +65,8 @@ export function Layout() {
 			<nav className="bottom-nav">
 				{links.map((link) => (
 					<NavLink end={link.to === "/"} key={link.to} to={link.to}>
-						{t(link.labelKey)}
+						<link.icon aria-hidden="true" size={20} />
+						<span className="nav-label">{t(link.labelKey)}</span>
 					</NavLink>
 				))}
 			</nav>

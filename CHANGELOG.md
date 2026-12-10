@@ -2,6 +2,20 @@
 
 Tous les changements notables de ce projet sont documentés dans ce fichier.
 
+## [0.5.0] - 2026-12-10
+
+### Ajouté
+
+- Iteration 1 du redesign visuel : banque d'icônes Lucide embarquée localement au build, aucune ressource externe à l'exécution.
+- Navigation basse mobile avec icônes et petits libellés, barre latérale desktop avec icônes, toggle de thème en bouton icône.
+- Accueil repensé : carte hero du budget avec badge du pourcentage dépensé, statistiques avec icônes, objectif d'épargne et progression par catégorie avec titres icônés.
+- Transactions repensées : toolbar compacte avec bouton Ajouter et boutons icônes pour les récurrences et la corbeille, bloc filtres repliable avec compteur de filtres actifs, actions de ligne en boutons icônes.
+- Échelle d'espacement centralisée dans _variables.scss et boutons icônes réutilisables.
+
+### Modifié
+
+- Boutons verbeux remplacés par des boutons icônes compacts avec infobulle et libellé accessible, les textes longs ne cassent plus la mise en page.
+
 ## [0.4.0] - 2026-12-10
 
 ### Ajouté

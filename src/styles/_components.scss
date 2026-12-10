@@ -3,14 +3,72 @@
 // Éléments réutilisables : cartes, statistiques, formulaires, listes, jauges.
 
 .card {
-	padding: 16px;
-	margin-bottom: 12px;
+	padding: $space-4;
+	margin-bottom: $space-3;
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: $radius-card;
 
 	h1 {
 		margin-top: 0;
+	}
+
+	h2 {
+		display: flex;
+		gap: $space-2;
+		align-items: center;
+		margin: 0 0 $space-3;
+		font-size: 1rem;
+	}
+
+	.card-icon {
+		flex-shrink: 0;
+		color: var(--accent);
+	}
+}
+
+.icon-btn {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: $icon-size;
+	height: $icon-size;
+	padding: 0;
+	color: var(--muted);
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+	border-radius: $radius-control;
+	transition: color 0.15s ease, border-color 0.15s ease;
+
+	&:hover {
+		color: var(--text);
+		border-color: var(--accent);
+	}
+
+	&.active {
+		color: #fff;
+		background: var(--accent);
+		border-color: var(--accent);
+	}
+
+	&.danger:hover {
+		color: var(--red);
+		border-color: var(--red);
+	}
+}
+
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: $space-2;
+	align-items: center;
+	margin-bottom: $space-4;
+
+	.btn-primary {
+		display: inline-flex;
+		gap: $space-2;
+		align-items: center;
 	}
 }
 
@@ -27,8 +85,49 @@
 }
 
 .stat-label {
+	display: flex;
+	gap: 6px;
+	align-items: center;
 	font-size: 0.85rem;
 	color: var(--muted);
+
+	.stat-icon {
+		flex-shrink: 0;
+		color: var(--accent);
+	}
+}
+
+.budget-hero {
+	display: flex;
+	flex-wrap: wrap;
+	gap: $space-3;
+	align-items: center;
+	justify-content: space-between;
+
+	h1 {
+		margin: 0 0 $space-1;
+		font-size: 1.5rem;
+	}
+
+	.period {
+		display: flex;
+		gap: 6px;
+		align-items: center;
+		margin: 0;
+		font-size: 0.9rem;
+	}
+
+	.hero-badge {
+		display: inline-flex;
+		gap: 6px;
+		align-items: center;
+		padding: 6px 12px;
+		font-size: 0.85rem;
+		font-weight: 600;
+		color: var(--accent);
+		background: color-mix(in srgb, var(--accent) 14%, transparent);
+		border-radius: 999px;
+	}
 }
 
 .stat-value {
@@ -95,6 +194,60 @@ button {
 	background: var(--surface-2);
 	border: 1px solid var(--border);
 	border-radius: $radius-control;
+	transition: border-color 0.15s ease, background 0.15s ease;
+
+	&:hover {
+		border-color: var(--accent);
+	}
+}
+
+.filters-card {
+	padding: $space-2;
+
+	.filters-toggle {
+		display: flex;
+		width: 100%;
+		padding: 10px 12px;
+		color: var(--text);
+		background: transparent;
+		border: none;
+		border-radius: $radius-control;
+		justify-content: space-between;
+
+		&:hover {
+			border: none;
+			background: var(--surface-2);
+		}
+	}
+
+	.filters-toggle-label {
+		display: flex;
+		gap: $space-2;
+		align-items: center;
+		font-weight: 600;
+	}
+
+	.filter-badge {
+		padding: 1px 7px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: #fff;
+		background: var(--accent);
+		border-radius: 999px;
+	}
+
+	.chevron {
+		color: var(--muted);
+		transition: transform 0.15s ease;
+
+		&.open {
+			transform: rotate(180deg);
+		}
+	}
+
+	.filters {
+		padding: $space-3 4px 4px;
+	}
 }
 
 .btn-primary {

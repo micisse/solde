@@ -1,3 +1,13 @@
+import {
+	Archive,
+	ChevronDown,
+	CirclePlus,
+	RefreshCw,
+	RotateCcw,
+	SlidersHorizontal,
+	Trash2,
+	X,
+} from "lucide-react";
 import { useState } from "react";
 import { parseAmountToCents } from "@/domain/money";
 import { t } from "@/i18n";
@@ -64,6 +74,7 @@ export function Transactions() {
 	const [form, setForm] = useState<FormState | null>(null);
 	const [filters, setFilters] = useState<Filters>(emptyFilters());
 	const [showTrash, setShowTrash] = useState(false);
+	const [filtersOpen, setFiltersOpen] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
 	const active = budgets.find((b) => b.id === activeBudgetId);
@@ -112,6 +123,8 @@ export function Transactions() {
 		}
 		return true;
 	});
+
+	const activeFilterCount = Object.values(filters).filter((v) => v.trim() !== "").length;
 
 	const categoryName = (categoryId: string | null): string =>
 		categories.find((c) => c.id === categoryId)?.name ?? "";
@@ -177,19 +190,34 @@ export function Transactions() {
 		<div className="page">
 			<h1>{t("transactions.title")}</h1>
 			{!form && (
-				<div className="form-actions">
+				<div className="toolbar">
 					<button
+						aria-label={t("transactions.newTransaction")}
 						className="btn-primary"
 						onClick={() => setForm(emptyForm(usableAccounts[0]?.id ?? ""))}
+						title={t("transactions.newTransaction")}
 						type="button"
 					>
-						{t("transactions.newTransaction")}
+						<CirclePlus aria-hidden="true" size={18} />
+						{t("common.add")}
 					</button>
-					<button onClick={() => void generate()} type="button">
-						{t("transactions.generateRecurring")}
+					<button
+						aria-label={t("transactions.generateRecurring")}
+						className="icon-btn"
+						onClick={() => void generate()}
+						title={t("transactions.generateRecurring")}
+						type="button"
+					>
+						<RefreshCw size={18} />
 					</button>
-					<button onClick={() => setShowTrash(!showTrash)} type="button">
-						{showTrash ? t("transactions.hideTrash") : t("transactions.showTrash")}
+					<button
+						aria-label={showTrash ? t("transactions.hideTrash") : t("transactions.showTrash")}
+						className={`icon-btn ${showTrash ? "active" : ""}`}
+						onClick={() => setShowTrash(!showTrash)}
+						title={showTrash ? t("transactions.hideTrash") : t("transactions.showTrash")}
+						type="button"
+					>
+						<Archive size={18} />
 					</button>
 				</div>
 			)}
@@ -338,99 +366,129 @@ export function Transactions() {
 						<button className="btn-primary" type="submit">
 							{t("common.save")}
 						</button>
-						<button onClick={() => setForm(null)} type="button">
-							{t("common.cancel")}
+						<button
+							aria-label={t("common.cancel")}
+							className="icon-btn"
+							onClick={() => setForm(null)}
+							title={t("common.cancel")}
+							type="button"
+						>
+							<X size={16} />
 						</button>
 					</div>
 				</form>
 			)}
-			<section className="card">
-				<h2 className="section-title">{t("transactions.filters")}</h2>
-				<div className="filters">
-					<label>
-						{t("transactions.search")}
-						<input
-							onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-							value={filters.search}
-						/>
-					</label>
-					<label>
-						{t("transactions.kind")}
-						<select
-							onChange={(e) => setFilters({ ...filters, kind: e.target.value })}
-							value={filters.kind}
+			<section className="card filters-card">
+				<button
+					aria-expanded={filtersOpen}
+					className="filters-toggle"
+					onClick={() => setFiltersOpen(!filtersOpen)}
+					type="button"
+				>
+					<span className="filters-toggle-label">
+						<SlidersHorizontal aria-hidden="true" size={16} />
+						{t("transactions.filters")}
+						{activeFilterCount > 0 && <span className="filter-badge">{activeFilterCount}</span>}
+					</span>
+					<ChevronDown
+						aria-hidden="true"
+						className={`chevron ${filtersOpen ? "open" : ""}`}
+						size={16}
+					/>
+				</button>
+				{filtersOpen && (
+					<div className="filters">
+						<label>
+							{t("transactions.search")}
+							<input
+								onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+								value={filters.search}
+							/>
+						</label>
+						<label>
+							{t("transactions.kind")}
+							<select
+								onChange={(e) => setFilters({ ...filters, kind: e.target.value })}
+								value={filters.kind}
+							>
+								<option value="">{t("common.all")}</option>
+								<option value="expense">{t("transactions.kinds.expense")}</option>
+								<option value="income">{t("transactions.kinds.income")}</option>
+								<option value="transfer">{t("transactions.kinds.transfer")}</option>
+							</select>
+						</label>
+						<label>
+							{t("transactions.category")}
+							<select
+								onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })}
+								value={filters.categoryId}
+							>
+								<option value="">{t("common.all")}</option>
+								{usableCategories.map((c) => (
+									<option key={c.id} value={c.id}>
+										{c.parentId ? `${categoryName(c.parentId)} › ` : ""}
+										{c.name}
+									</option>
+								))}
+							</select>
+						</label>
+						<label>
+							{t("transactions.account")}
+							<select
+								onChange={(e) => setFilters({ ...filters, accountId: e.target.value })}
+								value={filters.accountId}
+							>
+								<option value="">{t("common.all")}</option>
+								{accounts.map((a) => (
+									<option key={a.id} value={a.id}>
+										{a.name}
+									</option>
+								))}
+							</select>
+						</label>
+						<label>
+							{t("transactions.amountMin")}
+							<input
+								inputMode="decimal"
+								onChange={(e) => setFilters({ ...filters, amountMin: e.target.value })}
+								value={filters.amountMin}
+							/>
+						</label>
+						<label>
+							{t("transactions.amountMax")}
+							<input
+								inputMode="decimal"
+								onChange={(e) => setFilters({ ...filters, amountMax: e.target.value })}
+								value={filters.amountMax}
+							/>
+						</label>
+						<label>
+							{t("transactions.fromDate")}
+							<input
+								onChange={(e) => setFilters({ ...filters, from: e.target.value })}
+								type="date"
+								value={filters.from}
+							/>
+						</label>
+						<label>
+							{t("transactions.toDate")}
+							<input
+								onChange={(e) => setFilters({ ...filters, to: e.target.value })}
+								type="date"
+								value={filters.to}
+							/>
+						</label>
+						<button
+							aria-label={t("transactions.clearFilters")}
+							className="icon-btn"
+							onClick={() => setFilters(emptyFilters())}
+							title={t("transactions.clearFilters")}
+							type="button"
 						>
-							<option value="">{t("common.all")}</option>
-							<option value="expense">{t("transactions.kinds.expense")}</option>
-							<option value="income">{t("transactions.kinds.income")}</option>
-							<option value="transfer">{t("transactions.kinds.transfer")}</option>
-						</select>
-					</label>
-					<label>
-						{t("transactions.category")}
-						<select
-							onChange={(e) => setFilters({ ...filters, categoryId: e.target.value })}
-							value={filters.categoryId}
-						>
-							<option value="">{t("common.all")}</option>
-							{usableCategories.map((c) => (
-								<option key={c.id} value={c.id}>
-									{c.parentId ? `${categoryName(c.parentId)} › ` : ""}
-									{c.name}
-								</option>
-							))}
-						</select>
-					</label>
-					<label>
-						{t("transactions.account")}
-						<select
-							onChange={(e) => setFilters({ ...filters, accountId: e.target.value })}
-							value={filters.accountId}
-						>
-							<option value="">{t("common.all")}</option>
-							{accounts.map((a) => (
-								<option key={a.id} value={a.id}>
-									{a.name}
-								</option>
-							))}
-						</select>
-					</label>
-					<label>
-						{t("transactions.amountMin")}
-						<input
-							inputMode="decimal"
-							onChange={(e) => setFilters({ ...filters, amountMin: e.target.value })}
-							value={filters.amountMin}
-						/>
-					</label>
-					<label>
-						{t("transactions.amountMax")}
-						<input
-							inputMode="decimal"
-							onChange={(e) => setFilters({ ...filters, amountMax: e.target.value })}
-							value={filters.amountMax}
-						/>
-					</label>
-					<label>
-						{t("transactions.fromDate")}
-						<input
-							onChange={(e) => setFilters({ ...filters, from: e.target.value })}
-							type="date"
-							value={filters.from}
-						/>
-					</label>
-					<label>
-						{t("transactions.toDate")}
-						<input
-							onChange={(e) => setFilters({ ...filters, to: e.target.value })}
-							type="date"
-							value={filters.to}
-						/>
-					</label>
-					<button onClick={() => setFilters(emptyFilters())} type="button">
-						{t("transactions.clearFilters")}
-					</button>
-				</div>
+							<X size={16} />
+						</button>
+					</div>
+				)}
 			</section>
 			<ul className="list">
 				{filtered
@@ -463,12 +521,15 @@ export function Transactions() {
 							</span>
 							<span className="row-actions">
 								<button
+									aria-label={t("transactions.archive")}
+									className="icon-btn"
 									onClick={() =>
 										void dispatch("transaction/archive", { id: transaction.id })
 									}
+									title={t("transactions.archive")}
 									type="button"
 								>
-									{t("transactions.archive")}
+									<Archive size={16} />
 								</button>
 							</span>
 						</li>
@@ -491,20 +552,26 @@ export function Transactions() {
 								</div>
 								<span className="row-actions">
 									<button
+										aria-label={t("common.restore")}
+										className="icon-btn"
 										onClick={() =>
 											void dispatch("transaction/restore", { id: transaction.id })
 										}
+										title={t("common.restore")}
 										type="button"
 									>
-										{t("common.restore")}
+										<RotateCcw size={16} />
 									</button>
 									<button
+										aria-label={t("common.deleteForever")}
+										className="icon-btn danger"
 										onClick={() =>
 											void dispatch("transaction/purge", { id: transaction.id })
 										}
+										title={t("common.deleteForever")}
 										type="button"
 									>
-										{t("common.deleteForever")}
+										<Trash2 size={16} />
 									</button>
 								</span>
 							</li>
